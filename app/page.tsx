@@ -36,11 +36,11 @@ export default function Home() {
       }, fadeStartAt)
     );
 
-    // Start tiramisu creation animation gently as the background settles (avoids CSS scale/filter flicker)
+    // Start tiramisu creation animation right after the background & "T" finish fading
     timers.push(
       setTimeout(() => {
         setShowTiramisu(true);
-      }, fadeStartAt + 420)
+      }, fadeStartAt + 700)
     );
 
     return () => timers.forEach(clearTimeout);
@@ -89,14 +89,14 @@ export default function Home() {
 
   return (
     <main
-      className="relative h-screen h-dvh w-full overflow-hidden flex flex-col items-center justify-center transition-colors duration-1000 ease-in-out"
+      className="relative h-screen h-dvh w-full overflow-hidden flex flex-col items-center justify-center transition-colors duration-700 ease-in-out"
       style={{
         backgroundColor: transitioningOut ? "#faf3e8" : "#8a5638",
       }}
     >
       {/* Subtle warm caramel glow on initial screen */}
       <div
-        className="pointer-events-none fixed inset-0 transition-opacity duration-1000 ease-in-out"
+        className="pointer-events-none fixed inset-0 transition-opacity duration-700 ease-in-out"
         style={{
           background:
             "radial-gradient(circle at 78% 82%, rgba(217, 155, 88, 0.32) 0%, rgba(138, 86, 56, 0) 62%)",

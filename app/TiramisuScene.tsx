@@ -28,12 +28,13 @@ export default function TiramisuScene({ active }: { active: boolean }) {
     const layerCrumbs = q("layer-plate-crumbs");
 
     const clipBaseSponge = q("clip-rect-base-sponge");
-    const clipSoak1 = q("clip-rect-soak-1");
+    const soak1Pools = [0, 1, 2, 3, 4].map((i) => q(`soak-1-pool-${i}`));
     const clipCream1 = q("clip-rect-cream-1");
     const clipSponge2 = q("clip-rect-sponge-2");
-    const clipSoak2 = q("clip-rect-soak-2");
+    const soak2Pools = [0, 1, 2, 3, 4].map((i) => q(`soak-2-pool-${i}`));
     const clipCream2 = q("clip-rect-cream-2");
     const clipCocoa = q("clip-ellipse-cocoa");
+    const espressoDrops = [0, 1, 2, 3, 4, 5].map((i) => q(`espresso-drop-${i}`));
 
     const garnishBerry = q("garnish-berry");
     const garnishLeaves = q("garnish-leaves");
@@ -95,8 +96,12 @@ export default function TiramisuScene({ active }: { active: boolean }) {
       const pSponge1 = easeInOutCubic(seg(t, 1.85, 2.75));
       clipBaseSponge?.setAttribute("width", (pSponge1 * 400).toFixed(1));
 
-      const pSoak1 = easeInOutCubic(seg(t, 2.85, 3.95));
-      clipSoak1?.setAttribute("width", (pSoak1 * 400).toFixed(1));
+      const pSoak1 = seg(t, 2.85, 4.0);
+      soak1Pools.forEach((pool, idx) => {
+        const local = easeOutCubic(clamp01((pSoak1 - idx * 0.16) / 0.38));
+        pool?.setAttribute("rx", (local * 95).toFixed(1));
+        pool?.setAttribute("ry", (local * 52).toFixed(1));
+      });
 
       const pCream1 = easeInOutCubic(seg(t, 4.2, 6.0));
       clipCream1?.setAttribute("width", (pCream1 * 400).toFixed(1));
@@ -104,8 +109,12 @@ export default function TiramisuScene({ active }: { active: boolean }) {
       const pSponge2 = easeInOutCubic(seg(t, 6.25, 7.2));
       clipSponge2?.setAttribute("width", (pSponge2 * 400).toFixed(1));
 
-      const pSoak2 = easeInOutCubic(seg(t, 7.25, 8.15));
-      clipSoak2?.setAttribute("width", (pSoak2 * 400).toFixed(1));
+      const pSoak2 = seg(t, 7.25, 8.2);
+      soak2Pools.forEach((pool, idx) => {
+        const local = easeOutCubic(clamp01((pSoak2 - idx * 0.16) / 0.38));
+        pool?.setAttribute("rx", (local * 95).toFixed(1));
+        pool?.setAttribute("ry", (local * 48).toFixed(1));
+      });
 
       const pCream2 = easeInOutCubic(seg(t, 8.4, 10.4));
       clipCream2?.setAttribute("width", (pCream2 * 400).toFixed(1));
@@ -144,50 +153,78 @@ export default function TiramisuScene({ active }: { active: boolean }) {
         `translate(278, ${(212 - (1 - pNut) * 26).toFixed(1)}) scale(${scaleNut.toFixed(3)})`
       );
 
+      // Gooseneck Espresso Kettle: eased sweep + natural pouring tilt + falling espresso drops
       if (t >= 2.8 && t <= 4.05) {
         const p = seg(t, 2.8, 4.05);
-        const fade = Math.min(seg(t, 2.8, 3.0), 1 - seg(t, 3.85, 4.05));
-        const bx = 128 + p * 340;
-        const by =
-          334 +
-          (p < 0.45 ? (p / 0.45) * 76 : 76 - ((p - 0.45) / 0.55) * 72) +
-          Math.sin(p * Math.PI * 6) * 4;
+        const ep = easeInOutCubic(p);
+        const fade = Math.min(seg(t, 2.8, 3.05), 1 - seg(t, 3.8, 4.05));
+        const bx = 160 + ep * 270 + Math.sin(p * Math.PI * 3) * 14;
+        const by = 290 + Math.sin(p * Math.PI) * 34 + Math.cos(p * Math.PI * 3) * 5;
+        const tilt = -10 - Math.sin(p * Math.PI) * 18;
         toolBrush?.setAttribute("opacity", clamp01(fade).toFixed(3));
-        toolBrush?.setAttribute("transform", `translate(${bx.toFixed(1)}, ${by.toFixed(1)})`);
+        toolBrush?.setAttribute(
+          "transform",
+          `translate(${bx.toFixed(1)}, ${by.toFixed(1)}) rotate(${tilt.toFixed(1)})`
+        );
+        espressoDrops.forEach((drop, idx) => {
+          const dt = (p * 4.5 + idx * 0.17) % 1;
+          const dx = -58 + dt * 10 + (idx % 2 === 0 ? -1.5 : 1.5);
+          const dy = -28 + dt * 56;
+          const dOp = dt < 0.85 ? fade * 0.95 : 0;
+          drop?.setAttribute("cx", dx.toFixed(1));
+          drop?.setAttribute("cy", dy.toFixed(1));
+          drop?.setAttribute("opacity", dOp.toFixed(2));
+        });
       } else if (t >= 7.2 && t <= 8.2) {
         const p = seg(t, 7.2, 8.2);
-        const fade = Math.min(seg(t, 7.2, 7.38), 1 - seg(t, 8.0, 8.2));
-        const bx = 132 + p * 335;
-        const by =
-          262 +
-          (p < 0.45 ? (p / 0.45) * 68 : 68 - ((p - 0.45) / 0.55) * 65) +
-          Math.sin(p * Math.PI * 6) * 4;
+        const ep = easeInOutCubic(p);
+        const fade = Math.min(seg(t, 7.2, 7.42), 1 - seg(t, 7.98, 8.2));
+        const bx = 165 + ep * 265 + Math.sin(p * Math.PI * 3) * 12;
+        const by = 232 + Math.sin(p * Math.PI) * 30 + Math.cos(p * Math.PI * 3) * 5;
+        const tilt = -10 - Math.sin(p * Math.PI) * 18;
         toolBrush?.setAttribute("opacity", clamp01(fade).toFixed(3));
-        toolBrush?.setAttribute("transform", `translate(${bx.toFixed(1)}, ${by.toFixed(1)})`);
+        toolBrush?.setAttribute(
+          "transform",
+          `translate(${bx.toFixed(1)}, ${by.toFixed(1)}) rotate(${tilt.toFixed(1)})`
+        );
+        espressoDrops.forEach((drop, idx) => {
+          const dt = (p * 4.0 + idx * 0.17) % 1;
+          const dx = -58 + dt * 10 + (idx % 2 === 0 ? -1.5 : 1.5);
+          const dy = -28 + dt * 54;
+          const dOp = dt < 0.85 ? fade * 0.95 : 0;
+          drop?.setAttribute("cx", dx.toFixed(1));
+          drop?.setAttribute("cy", dy.toFixed(1));
+          drop?.setAttribute("opacity", dOp.toFixed(2));
+        });
       } else {
         toolBrush?.setAttribute("opacity", "0");
       }
 
+      // Offset Cream Spatula: eased S-curve spreading + natural wrist rock
       if (t >= 4.2 && t <= 6.05) {
         const p = seg(t, 4.2, 6.05);
-        const fade = Math.min(seg(t, 4.2, 4.4), 1 - seg(t, 5.85, 6.05));
-        const px = 126 + p * 345;
-        const py =
-          285 +
-          (p < 0.45 ? (p / 0.45) * 68 : 68 - ((p - 0.45) / 0.55) * 62) +
-          Math.sin(p * Math.PI * 5) * 5;
+        const ep = easeInOutCubic(p);
+        const fade = Math.min(seg(t, 4.2, 4.45), 1 - seg(t, 5.8, 6.05));
+        const px = 142 + ep * 315;
+        const py = 278 + Math.sin(p * Math.PI) * 42 + Math.sin(p * Math.PI * 4) * 11;
+        const rock = Math.sin(p * Math.PI * 4) * 7 - 4;
         toolPiping?.setAttribute("opacity", clamp01(fade).toFixed(3));
-        toolPiping?.setAttribute("transform", `translate(${px.toFixed(1)}, ${py.toFixed(1)})`);
+        toolPiping?.setAttribute(
+          "transform",
+          `translate(${px.toFixed(1)}, ${py.toFixed(1)}) rotate(${rock.toFixed(1)})`
+        );
       } else if (t >= 8.4 && t <= 10.45) {
         const p = seg(t, 8.4, 10.45);
-        const fade = Math.min(seg(t, 8.4, 8.6), 1 - seg(t, 10.25, 10.45));
-        const px = 126 + p * 345;
-        const py =
-          228 +
-          (p < 0.45 ? (p / 0.45) * 62 : 62 - ((p - 0.45) / 0.55) * 58) +
-          Math.sin(p * Math.PI * 5) * 5;
+        const ep = easeInOutCubic(p);
+        const fade = Math.min(seg(t, 8.4, 8.65), 1 - seg(t, 10.2, 10.45));
+        const px = 142 + ep * 315;
+        const py = 214 + Math.sin(p * Math.PI) * 38 + Math.sin(p * Math.PI * 4) * 11;
+        const rock = Math.sin(p * Math.PI * 4) * 7 - 4;
         toolPiping?.setAttribute("opacity", clamp01(fade).toFixed(3));
-        toolPiping?.setAttribute("transform", `translate(${px.toFixed(1)}, ${py.toFixed(1)})`);
+        toolPiping?.setAttribute(
+          "transform",
+          `translate(${px.toFixed(1)}, ${py.toFixed(1)}) rotate(${rock.toFixed(1)})`
+        );
       } else {
         toolPiping?.setAttribute("opacity", "0");
       }
@@ -243,6 +280,7 @@ export default function TiramisuScene({ active }: { active: boolean }) {
       viewBox="0 0 600 600"
       xmlns="http://www.w3.org/2000/svg"
       className="w-full h-full block select-none"
+      style={{ transform: "translateZ(0)" }}
     >
       <defs>
         <radialGradient id="haloGrad" cx="50%" cy="48%" r="52%">
@@ -337,19 +375,27 @@ export default function TiramisuScene({ active }: { active: boolean }) {
         </pattern>
 
         <clipPath id="clip-base-sponge">
-          <rect id="clip-rect-base-sponge" x="100" y="290" width="0" height="160" />
+          <rect id="clip-rect-base-sponge" x="100" y="240" width="0" height="210" />
         </clipPath>
         <clipPath id="clip-espresso-soak-1">
-          <rect id="clip-rect-soak-1" x="100" y="310" width="0" height="140" />
+          <ellipse id="soak-1-pool-0" cx="168" cy="316" rx="0" ry="0" />
+          <ellipse id="soak-1-pool-1" cx="228" cy="348" rx="0" ry="0" />
+          <ellipse id="soak-1-pool-2" cx="292" cy="356" rx="0" ry="0" />
+          <ellipse id="soak-1-pool-3" cx="358" cy="342" rx="0" ry="0" />
+          <ellipse id="soak-1-pool-4" cx="426" cy="318" rx="0" ry="0" />
         </clipPath>
         <clipPath id="clip-cream-1">
-          <rect id="clip-rect-cream-1" x="100" y="260" width="0" height="150" />
+          <rect id="clip-rect-cream-1" x="100" y="215" width="0" height="195" />
         </clipPath>
         <clipPath id="clip-sponge-2">
-          <rect id="clip-rect-sponge-2" x="100" y="240" width="0" height="130" />
+          <rect id="clip-rect-sponge-2" x="100" y="190" width="0" height="180" />
         </clipPath>
         <clipPath id="clip-espresso-soak-2">
-          <rect id="clip-rect-soak-2" x="100" y="240" width="0" height="130" />
+          <ellipse id="soak-2-pool-0" cx="168" cy="256" rx="0" ry="0" />
+          <ellipse id="soak-2-pool-1" cx="228" cy="284" rx="0" ry="0" />
+          <ellipse id="soak-2-pool-2" cx="292" cy="292" rx="0" ry="0" />
+          <ellipse id="soak-2-pool-3" cx="358" cy="278" rx="0" ry="0" />
+          <ellipse id="soak-2-pool-4" cx="426" cy="256" rx="0" ry="0" />
         </clipPath>
         <clipPath id="clip-cream-2">
           <rect id="clip-rect-cream-2" x="100" y="150" width="0" height="190" />
@@ -359,11 +405,11 @@ export default function TiramisuScene({ active }: { active: boolean }) {
         </clipPath>
 
         <filter id="splatterFilter" x="-15%" y="-15%" width="130%" height="130%">
-          <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="4" seed="7" result="noise" />
+          <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7" result="noise" />
           <feDisplacementMap in="SourceGraphic" in2="noise" scale="18" xChannelSelector="R" yChannelSelector="G" />
         </filter>
         <filter id="powderFilter" x="-10%" y="-10%" width="120%" height="120%">
-          <feTurbulence type="fractalNoise" baseFrequency="0.18" numOctaves="3" seed="11" result="pNoise" />
+          <feTurbulence type="fractalNoise" baseFrequency="0.18" numOctaves="2" seed="11" result="pNoise" />
           <feDisplacementMap in="SourceGraphic" in2="pNoise" scale="4.5" xChannelSelector="R" yChannelSelector="G" />
         </filter>
       </defs>
@@ -498,6 +544,16 @@ export default function TiramisuScene({ active }: { active: boolean }) {
 
       {/* Layer 1: Bottom Sponge */}
       <g id="layer-sponge-1" clipPath="url(#clip-base-sponge)">
+        {/* Full 3D top surface of bottom sponge */}
+        <path
+          d="M126,300 C180,280 238,264 296,252 C356,264 416,282 472,306 C412,330 346,354 284,374 C232,350 176,322 126,300 Z"
+          fill="#e7b272"
+          stroke="#2e1b12"
+          strokeWidth="2.1"
+          strokeLinejoin="round"
+        />
+        {/* Subtle ladyfinger biscuit grooves on top surface */}
+        <path d="M182,282 L338,354 M234,268 L392,336 M280,256 L436,320" fill="none" stroke="#c88542" strokeWidth="1.5" strokeLinecap="round" opacity="0.45" />
         <path
           d="M126,300 C176,322 232,350 284,374 C346,354 412,330 472,306 C478,322 476,348 460,357 C418,376 362,398 314,416 C298,422 288,424 272,420 C226,400 176,372 134,344 C121,334 120,314 126,300 Z"
           fill="url(#spongeLeftGrad)"
@@ -520,6 +576,12 @@ export default function TiramisuScene({ active }: { active: boolean }) {
 
       {/* Layer 1b: Espresso Soak */}
       <g id="layer-espresso-1" clipPath="url(#clip-espresso-soak-1)">
+        {/* Espresso soak glaze across top surface */}
+        <path
+          d="M132,300 C184,282 238,266 296,254 C354,266 412,284 466,306 C408,329 344,352 284,371 C234,348 180,321 132,300 Z"
+          fill="#5c2b16"
+          opacity="0.48"
+        />
         <path
           d="M124,321 C136,331 150,336 164,347 C178,358 194,362 210,374 C224,385 240,389 254,400 C266,409 275,410 284,409 C296,408 310,400 326,396 C344,391 360,380 378,375 C396,370 412,358 430,353 C448,348 462,339 475,332 C478,342 472,351 460,357 C418,376 362,398 314,416 C298,422 288,424 272,420 C226,400 176,372 134,344 C123,337 121,329 124,321 Z"
           fill="#4a2415"
@@ -539,6 +601,15 @@ export default function TiramisuScene({ active }: { active: boolean }) {
 
       {/* Layer 2: Bottom Cream */}
       <g id="layer-cream-1" clipPath="url(#clip-cream-1)">
+        {/* Full 3D top surface of bottom mascarpone cream */}
+        <path
+          d="M126,270 C180,250 238,235 296,224 C356,236 416,256 472,282 C414,302 348,322 284,344 C230,320 176,294 126,270 Z"
+          fill="#fff9ee"
+          stroke="#2e1b12"
+          strokeWidth="2.0"
+          strokeLinejoin="round"
+        />
+        <path d="M174,268 C222,288 260,308 286,318 C326,304 374,288 422,272" fill="none" stroke="#f0dfc4" strokeWidth="3" strokeLinecap="round" opacity="0.7" />
         <path
           d="M126,306 C154,322 184,335 214,352 C240,366 264,380 284,390 C304,382 334,364 366,352 C404,338 442,326 473,314"
           fill="none"
@@ -568,6 +639,15 @@ export default function TiramisuScene({ active }: { active: boolean }) {
 
       {/* Layer 3: Middle Sponge */}
       <g id="layer-sponge-2" clipPath="url(#clip-sponge-2)">
+        {/* Full 3D top surface of middle sponge */}
+        <path
+          d="M126,246 C180,226 238,211 296,200 C356,212 416,231 473,256 C412,276 348,297 284,318 C228,295 176,270 126,246 Z"
+          fill="#e7b272"
+          stroke="#2e1b12"
+          strokeWidth="2.0"
+          strokeLinejoin="round"
+        />
+        <path d="M182,228 L338,298 M234,214 L392,281 M280,204 L436,266" fill="none" stroke="#c88542" strokeWidth="1.5" strokeLinecap="round" opacity="0.45" />
         <path
           d="M126,246 C176,270 228,295 284,318 C348,297 412,276 473,256 C478,265 478,276 473,284 C459,291 436,300 412,308 C384,317 354,326 328,335 C308,341 295,351 284,350 C272,351 258,341 242,334 C222,326 198,313 176,302 C156,292 136,283 127,274 C122,267 122,254 126,246 Z"
           fill="url(#spongeLeftGrad)"
@@ -588,6 +668,11 @@ export default function TiramisuScene({ active }: { active: boolean }) {
 
       {/* Layer 3b: Espresso streaks */}
       <g id="layer-espresso-2" clipPath="url(#clip-espresso-soak-2)">
+        <path
+          d="M132,246 C184,228 238,213 296,202 C354,214 412,232 467,256 C408,275 346,295 284,315 C232,293 180,268 132,246 Z"
+          fill="#5c2b16"
+          opacity="0.42"
+        />
         <path
           d="M134,264 C162,278 192,292 224,307 C248,318 266,329 284,336 C324,324 370,308 412,294 C438,285 458,278 471,271"
           fill="none"
@@ -709,17 +794,84 @@ export default function TiramisuScene({ active }: { active: boolean }) {
         </g>
       </g>
 
-      {/* Animated Tools */}
+      {/* Animated Tools: Gooseneck Espresso Kettle */}
       <g id="tool-brush" opacity="0">
-        <g transform="translate(0, -14) rotate(-26)">
-          <path d="M-4,-118 C-7,-118 -9,-112 -8,-102 L-6,-42 L6,-42 L8,-102 C9,-112 7,-118 4,-118 Z" fill="url(#woodHandleGrad)" stroke="#2e1b12" strokeWidth="2" strokeLinejoin="round" />
-          <circle cx="0" cy="-108" r="2.5" fill="#faf3e8" stroke="#2e1b12" strokeWidth="1.3" />
-          <path d="M-2,-94 C-3,-78 -1,-62 -2,-48 M2,-96 C3,-80 1,-64 2,-50" fill="none" stroke="#8a4f22" strokeWidth="1" opacity="0.45" strokeLinecap="round" />
-          <path d="M-7.5,-42 L7.5,-42 L10.5,-26 L-10.5,-26 Z" fill="url(#steelGrad)" stroke="#2e1b12" strokeWidth="1.9" strokeLinejoin="round" />
-          <path d="M-7,-37 L7,-37 M-8.5,-31 L8.5,-31" stroke="#7d858d" strokeWidth="1.1" />
-          <path d="M-10.5,-26 L10.5,-26 L13,2 C8,7 -8,7 -13,2 Z" fill="url(#bristleGrad)" stroke="#2e1b12" strokeWidth="1.9" strokeLinejoin="round" />
-          <path d="M-7,-24 L-9,2 M-3.5,-24 L-4.5,4 M0,-24 L0,5 M3.5,-24 L4.5,4 M7,-24 L9,2" stroke="#3b1b0c" strokeWidth="1.1" strokeLinecap="round" opacity="0.65" />
-          <path d="M0,7 C2.5,11 3,14 0,15.5 C-3,14 -2.5,11 0,7 Z" fill="#4a2415" stroke="#2e1b12" strokeWidth="1.1" />
+        <g transform="translate(26, -34) rotate(-22)">
+          {/* Kettle handle (right side) */}
+          <path
+            d="M28,-44 C46,-44 50,-16 32,-12"
+            fill="none"
+            stroke="#2e1b12"
+            strokeWidth="6.5"
+            strokeLinecap="round"
+          />
+          <path
+            d="M28,-44 C46,-44 50,-16 32,-12"
+            fill="none"
+            stroke="url(#rosewoodGrad)"
+            strokeWidth="3.2"
+            strokeLinecap="round"
+          />
+
+          {/* Gooseneck spout (left side curving down to pour tip) */}
+          <path
+            d="M-24,-18 C-42,-16 -46,-36 -60,-34"
+            fill="none"
+            stroke="#2e1b12"
+            strokeWidth="7.5"
+            strokeLinecap="round"
+          />
+          <path
+            d="M-24,-18 C-42,-16 -46,-36 -60,-34"
+            fill="none"
+            stroke="url(#steelGrad)"
+            strokeWidth="4.2"
+            strokeLinecap="round"
+          />
+
+          {/* Kettle body */}
+          <path
+            d="M-26,-8 L-20,-48 C-14,-52 14,-52 20,-48 L26,-8 C26,-2 -26,-2 -26,-8 Z"
+            fill="url(#steelGrad)"
+            stroke="#2e1b12"
+            strokeWidth="2.1"
+            strokeLinejoin="round"
+          />
+          {/* Subtle metallic vertical highlight */}
+          <path
+            d="M-14,-44 L-17,-10"
+            stroke="#ffffff"
+            strokeWidth="2.4"
+            strokeLinecap="round"
+            opacity="0.7"
+          />
+          {/* Kettle lid & wood knob */}
+          <ellipse cx="0" cy="-48" rx="19" ry="4.5" fill="url(#steelGrad)" stroke="#2e1b12" strokeWidth="1.9" />
+          <circle cx="0" cy="-54" r="4.2" fill="url(#rosewoodGrad)" stroke="#2e1b12" strokeWidth="1.7" />
+
+          {/* Pouring espresso stream & droplet from spout tip */}
+          <path
+            d="M-61,-33 C-65,-18 -62,0 -52,18"
+            fill="none"
+            stroke="#4a2415"
+            strokeWidth="3.6"
+            strokeLinecap="round"
+          />
+          <path
+            d="M-61,-31 C-64,-18 -61,0 -53,16"
+            fill="none"
+            stroke="#7c4228"
+            strokeWidth="1.3"
+            strokeLinecap="round"
+            opacity="0.75"
+          />
+          {/* Falling espresso droplets from spout tip */}
+          <ellipse id="espresso-drop-0" cx="-58" cy="-20" rx="2.3" ry="3.8" fill="#4a2415" opacity="0" />
+          <ellipse id="espresso-drop-1" cx="-56" cy="-10" rx="2.8" ry="4.4" fill="#3a1b0e" opacity="0" />
+          <ellipse id="espresso-drop-2" cx="-54" cy="0" rx="2.2" ry="3.6" fill="#5c2b16" opacity="0" />
+          <ellipse id="espresso-drop-3" cx="-52" cy="10" rx="2.6" ry="4.2" fill="#4a2415" opacity="0" />
+          <ellipse id="espresso-drop-4" cx="-50" cy="18" rx="2.1" ry="3.4" fill="#3a1b0e" opacity="0" />
+          <ellipse id="espresso-drop-5" cx="-49" cy="24" rx="2.5" ry="3.8" fill="#4a2415" opacity="0" />
         </g>
       </g>
 
