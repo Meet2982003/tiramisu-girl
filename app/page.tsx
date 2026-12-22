@@ -81,7 +81,7 @@ export default function Home() {
 
   return (
     <main
-      className="relative h-screen w-full overflow-hidden flex flex-col items-center justify-center transition-colors duration-1000 ease-in-out"
+      className="relative h-screen h-dvh w-full overflow-hidden flex flex-col items-center justify-center transition-colors duration-1000 ease-in-out"
       style={{
         backgroundColor: showTiramisu ? "#faf3e8" : "#8a5638",
       }}
@@ -98,17 +98,17 @@ export default function Home() {
 
       {/* Top-left "Tiramisu" corner mark (visible once tiramisu scene is active) */}
       <div
-        className="fixed top-6 left-7 sm:top-8 sm:left-10 z-50 select-none pointer-events-none transition-all duration-700 ease-out"
+        className="fixed top-5 left-5 sm:top-8 sm:left-10 z-50 select-none pointer-events-none transition-all duration-700 ease-out"
         style={{
           opacity: showTiramisu ? 1 : 0,
           transform: showTiramisu ? "translateY(0)" : "translateY(-6px)",
         }}
       >
-        <div className="flex items-center gap-2.5">
-          <span className="h-5 w-[3px] rounded-full bg-gradient-to-b from-[#8c3b1a] to-[#d99b58]" />
+        <div className="flex items-center gap-2 sm:gap-2.5">
+          <span className="h-4 sm:h-5 w-[3px] rounded-full bg-gradient-to-b from-[#8c3b1a] to-[#d99b58]" />
           <div className="flex flex-col">
             <span
-              className="text-2xl sm:text-3xl font-extrabold tracking-tight leading-none bg-clip-text text-transparent"
+              className="text-xl sm:text-3xl font-extrabold tracking-tight leading-none bg-clip-text text-transparent"
               style={{
                 backgroundImage:
                   "linear-gradient(135deg, #2e1b12 0%, #8c3b1a 60%, #c77839 100%)",
@@ -116,7 +116,7 @@ export default function Home() {
             >
               Tiramisu
             </span>
-            <span className="mt-1 text-[9px] uppercase tracking-[0.28em] text-[#8c3b1a]/80 font-semibold">
+            <span className="mt-1 text-[8px] sm:text-[9px] uppercase tracking-[0.26em] sm:tracking-[0.28em] text-[#8c3b1a]/80 font-semibold">
               By Tarannum
             </span>
           </div>
@@ -125,9 +125,9 @@ export default function Home() {
 
       {/* Phase 1: "Tiramisu" -> "T" word animation at bottom-right */}
       <div
-        className="fixed bottom-8 right-8 sm:bottom-12 sm:right-14 flex items-baseline select-none leading-[0.85] font-bold tracking-[-0.04em] text-[#fffaf2] transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] pointer-events-none z-20"
+        className="fixed bottom-6 right-5 sm:bottom-12 sm:right-14 flex items-baseline select-none leading-[0.85] font-bold tracking-[-0.04em] text-[#fffaf2] transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] pointer-events-none z-20"
         style={{
-          fontSize: "clamp(4.5rem, 11.5vw, 13rem)",
+          fontSize: "clamp(3.25rem, 11.5vw, 13rem)",
           opacity: showTiramisu ? 0 : 1,
           transform: showTiramisu ? "translateY(14px) scale(0.96)" : "translateY(0) scale(1)",
         }}
@@ -170,7 +170,7 @@ export default function Home() {
               setShowDetails(true);
             }
           }}
-          className="w-full max-w-[600px] aspect-square cursor-pointer transition-transform duration-300 ease-out hover:scale-[1.015] focus:outline-none"
+          className="w-[min(92vw,72dvh,600px)] aspect-square cursor-pointer transition-transform duration-300 ease-out hover:scale-[1.015] focus:outline-none"
         >
           <TiramisuScene active={showTiramisu} />
         </div>
@@ -179,7 +179,7 @@ export default function Home() {
       {/* Editorial Floating Cards View (triggered on clicking the tiramisu) */}
       {showDetails && (
         <div
-          className="fixed inset-0 z-40 overflow-y-auto bg-white/94 backdrop-blur-[2px] flex items-center justify-center p-6 sm:p-10"
+          className="fixed inset-0 z-40 overflow-y-auto bg-white/94 backdrop-blur-[2px] flex items-start lg:items-center justify-center p-5 sm:p-10"
           onClick={() => setShowDetails(false)}
         >
           {/* Compact proper circular close-all button at top-right */}
@@ -191,7 +191,7 @@ export default function Home() {
             }}
             title="Close all"
             aria-label="Close all text areas"
-            className="fixed top-6 right-7 sm:top-8 sm:right-10 z-50 h-9 w-9 rounded-full bg-white border border-zinc-300/90 text-zinc-600 hover:bg-[#2e1b12] hover:text-white hover:border-[#2e1b12] flex items-center justify-center shadow-sm transition-all duration-200 cursor-pointer"
+            className="fixed top-5 right-5 sm:top-8 sm:right-10 z-50 h-9 w-9 rounded-full bg-white border border-zinc-300/90 text-zinc-600 hover:bg-[#2e1b12] hover:text-white hover:border-[#2e1b12] flex items-center justify-center shadow-sm transition-all duration-200 cursor-pointer"
           >
             <svg
               width="14"
@@ -207,12 +207,12 @@ export default function Home() {
           </button>
 
           <div
-            className="relative w-full max-w-7xl min-h-[82vh] flex flex-col lg:block items-center justify-center gap-8 py-16"
+            className="relative w-full max-w-7xl lg:min-h-[82dvh] flex flex-col lg:block items-center justify-start gap-5 sm:gap-7 pt-16 pb-12 lg:py-16"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Card 1 (Upper-Left): Minimal Architectural Layer Diagram */}
             <div
-              className="relative lg:absolute lg:top-[12%] lg:left-[4%] w-full max-w-[270px] bg-white border border-zinc-200/80 shadow-[0_14px_40px_rgba(0,0,0,0.06)] p-5 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
+              className="relative lg:absolute lg:top-[12%] lg:left-[4%] w-full max-w-[340px] lg:max-w-[270px] bg-white border border-zinc-200/80 shadow-[0_14px_40px_rgba(0,0,0,0.06)] p-5 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
               style={{
                 opacity: isCardVisible(0) ? 1 : 0,
                 transform: isCardVisible(0)
@@ -252,7 +252,7 @@ export default function Home() {
 
             {/* Card 2 (Top-Center): Brief History & Description */}
             <div
-              className="relative lg:absolute lg:top-[5%] lg:left-[38%] w-full max-w-[330px] bg-white border border-zinc-200/80 shadow-[0_18px_50px_rgba(0,0,0,0.08)] p-6 z-10 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
+              className="relative lg:absolute lg:top-[5%] lg:left-[38%] w-full max-w-[340px] lg:max-w-[330px] bg-white border border-zinc-200/80 shadow-[0_18px_50px_rgba(0,0,0,0.08)] p-6 z-10 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
               style={{
                 opacity: isCardVisible(1) ? 1 : 0,
                 transform: isCardVisible(1)
@@ -284,7 +284,7 @@ export default function Home() {
 
             {/* Card 3 (Mid-Right): Minimalist Visual Detail */}
             <div
-              className="relative lg:absolute lg:top-[32%] lg:right-[5%] w-full max-w-[240px] bg-white border border-zinc-200/80 shadow-[0_14px_40px_rgba(0,0,0,0.06)] p-5 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
+              className="relative lg:absolute lg:top-[32%] lg:right-[5%] w-full max-w-[340px] lg:max-w-[240px] bg-white border border-zinc-200/80 shadow-[0_14px_40px_rgba(0,0,0,0.06)] p-5 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
               style={{
                 opacity: isCardVisible(2) ? 1 : 0,
                 transform: isCardVisible(2)
@@ -316,7 +316,7 @@ export default function Home() {
 
             {/* Card 4 (Lower-Left-Center): Clean Layer & Metadata Specs */}
             <div
-              className="relative lg:absolute lg:bottom-[8%] lg:left-[22%] w-full max-w-[290px] bg-white border border-zinc-200/80 shadow-[0_18px_50px_rgba(0,0,0,0.08)] p-5 z-20 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
+              className="relative lg:absolute lg:bottom-[8%] lg:left-[22%] w-full max-w-[340px] lg:max-w-[290px] bg-white border border-zinc-200/80 shadow-[0_18px_50px_rgba(0,0,0,0.08)] p-5 z-20 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
               style={{
                 opacity: isCardVisible(3) ? 1 : 0,
                 transform: isCardVisible(3)
