@@ -7,6 +7,7 @@ const WORD = "Tiramisu";
 
 export default function Home() {
   const [visibleCount, setVisibleCount] = useState(WORD.length);
+  const [transitioningOut, setTransitioningOut] = useState(false);
   const [showTiramisu, setShowTiramisu] = useState(false);
   const [showDetails, setShowDetails] = useState(false);
   const [revealedCards, setRevealedCards] = useState(0);
@@ -27,12 +28,19 @@ export default function Home() {
       );
     }
 
-    // Smoothly transition into the tiramisu creation animation right after "T" settles
-    const transitionAt = initialDelay + (WORD.length - 1) * stepDelay + 350;
+    // First smoothly fade out "T" and warm the background
+    const fadeStartAt = initialDelay + (WORD.length - 1) * stepDelay + 350;
+    timers.push(
+      setTimeout(() => {
+        setTransitioningOut(true);
+      }, fadeStartAt)
+    );
+
+    // Start tiramisu creation animation gently as the background settles (avoids CSS scale/filter flicker)
     timers.push(
       setTimeout(() => {
         setShowTiramisu(true);
-      }, transitionAt)
+      }, fadeStartAt + 420)
     );
 
     return () => timers.forEach(clearTimeout);
@@ -83,7 +91,7 @@ export default function Home() {
     <main
       className="relative h-screen h-dvh w-full overflow-hidden flex flex-col items-center justify-center transition-colors duration-1000 ease-in-out"
       style={{
-        backgroundColor: showTiramisu ? "#faf3e8" : "#8a5638",
+        backgroundColor: transitioningOut ? "#faf3e8" : "#8a5638",
       }}
     >
       {/* Subtle warm caramel glow on initial screen */}
@@ -92,11 +100,11 @@ export default function Home() {
         style={{
           background:
             "radial-gradient(circle at 78% 82%, rgba(217, 155, 88, 0.32) 0%, rgba(138, 86, 56, 0) 62%)",
-          opacity: showTiramisu ? 0 : 1,
+          opacity: transitioningOut ? 0 : 1,
         }}
       />
 
-      {/* Top-left "Tiramisu" corner mark (visible once tiramisu scene is active) */}
+      {/* Top-left "Tiramisu" corner mark (visible once tiramisu scene starts) */}
       <div
         className="fixed top-5 left-5 sm:top-8 sm:left-10 z-50 select-none pointer-events-none transition-all duration-700 ease-out"
         style={{
@@ -125,11 +133,11 @@ export default function Home() {
 
       {/* Phase 1: "Tiramisu" -> "T" word animation at bottom-right */}
       <div
-        className="fixed bottom-6 right-5 sm:bottom-12 sm:right-14 flex items-baseline select-none leading-[0.85] font-bold tracking-[-0.04em] text-[#fffaf2] transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] pointer-events-none z-20"
+        className="fixed bottom-6 right-5 sm:bottom-12 sm:right-14 flex items-baseline select-none leading-[0.85] font-bold tracking-[-0.04em] text-[#fffaf2] transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] pointer-events-none z-20 will-change-[opacity,transform]"
         style={{
           fontSize: "clamp(3.25rem, 11.5vw, 13rem)",
-          opacity: showTiramisu ? 0 : 1,
-          transform: showTiramisu ? "translateY(14px) scale(0.96)" : "translateY(0) scale(1)",
+          opacity: transitioningOut ? 0 : 1,
+          transform: transitioningOut ? "translateY(10px) scale(0.98)" : "translateY(0) scale(1)",
         }}
         aria-label={WORD}
       >
@@ -151,14 +159,8 @@ export default function Home() {
         })}
       </div>
 
-      {/* Phase 2: Tiramisu creation animation */}
-      <section
-        className="relative z-10 w-full flex flex-col items-center justify-center px-4 transition-all duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)]"
-        style={{
-          opacity: showTiramisu ? 1 : 0,
-          transform: showTiramisu ? "scale(1) translateY(0)" : "scale(0.96) translateY(12px)",
-        }}
-      >
+      {/* Phase 2: Tiramisu creation animation (mounted statically to avoid SVG filter/scale flicker) */}
+      <section className="relative z-10 w-full flex flex-col items-center justify-center px-4">
         <div
           role="button"
           tabIndex={showTiramisu ? 0 : -1}
