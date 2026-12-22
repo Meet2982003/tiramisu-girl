@@ -77,64 +77,11 @@ export default function Home() {
     });
   };
 
-  // Smooth damped wheel scrolling
-  useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-    let currentY = window.scrollY;
-    let targetY = window.scrollY;
-    let rafId = 0;
-    let isAnimating = false;
-
-    const getMaxScroll = () =>
-      Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-
-    const step = () => {
-      const diff = targetY - currentY;
-      if (Math.abs(diff) < 0.5) {
-        currentY = targetY;
-        window.scrollTo(0, currentY);
-        isAnimating = false;
-        return;
-      }
-      currentY += diff * 0.1;
-      window.scrollTo(0, currentY);
-      rafId = requestAnimationFrame(step);
-    };
-
-    const onWheel = (e: WheelEvent) => {
-      if (e.ctrlKey) return;
-      e.preventDefault();
-      targetY = Math.max(0, Math.min(getMaxScroll(), targetY + e.deltaY));
-      if (!isAnimating) {
-        currentY = window.scrollY;
-        isAnimating = true;
-        rafId = requestAnimationFrame(step);
-      }
-    };
-
-    const onScroll = () => {
-      if (!isAnimating) {
-        currentY = window.scrollY;
-        targetY = window.scrollY;
-      }
-    };
-
-    window.addEventListener("wheel", onWheel, { passive: false });
-    window.addEventListener("scroll", onScroll, { passive: true });
-
-    return () => {
-      window.removeEventListener("wheel", onWheel);
-      window.removeEventListener("scroll", onScroll);
-      cancelAnimationFrame(rafId);
-    };
-  }, []);
-
   const isCardVisible = (idx: number) => revealedCards >= idx + 1 && !closedCards[idx];
 
   return (
     <main
-      className="relative min-h-[120vh] w-full overflow-x-hidden flex flex-col items-center justify-start transition-colors duration-1000 ease-in-out"
+      className="relative h-screen w-full overflow-hidden flex flex-col items-center justify-center transition-colors duration-1000 ease-in-out"
       style={{
         backgroundColor: showTiramisu ? "#faf3e8" : "#8a5638",
       }}
@@ -206,7 +153,7 @@ export default function Home() {
 
       {/* Phase 2: Tiramisu creation animation */}
       <section
-        className="relative z-10 w-full flex flex-col items-center justify-center pt-16 sm:pt-20 pb-24 px-4 transition-all duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)]"
+        className="relative z-10 w-full flex flex-col items-center justify-center px-4 transition-all duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)]"
         style={{
           opacity: showTiramisu ? 1 : 0,
           transform: showTiramisu ? "scale(1) translateY(0)" : "scale(0.96) translateY(12px)",
