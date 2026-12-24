@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
@@ -229,6 +229,250 @@ const MENU_ITEMS: MenuItem[] = [
 
 const N = MENU_ITEMS.length;
 const SLOTS = [-3, -2, -1, 0, 1, 2, 3];
+
+function FlavourIcon({ name, category }: { name: string; category: "tiramisu" | "cheesecake" }) {
+  const uid = useId();
+  const lower = name.toLowerCase();
+  const isTiramisu = category === "tiramisu";
+
+  if (lower.includes("strawberry")) {
+    return isTiramisu ? (
+      <svg viewBox="0 0 32 32" className="w-7 h-7 sm:w-8 sm:h-8" fill="none" aria-hidden="true">
+        <defs>
+          <radialGradient id={`sbTirGrad-${uid}`} cx="38%" cy="32%" r="65%">
+            <stop offset="0%" stopColor="#F25C54" />
+            <stop offset="60%" stopColor="#D62828" />
+            <stop offset="100%" stopColor="#8F1419" />
+          </radialGradient>
+        </defs>
+        {/* Espresso-sponge & mascarpone base */}
+        <rect x="6" y="21.5" width="20" height="4.5" rx="1.5" fill="#4A2B1D" />
+        <rect x="6" y="18" width="20" height="3.8" rx="1.2" fill="#FAF3E8" stroke="#2E1B12" strokeOpacity="0.18" strokeWidth="0.7" />
+        {/* Plump strawberry nestled on top */}
+        <path
+          d="M16 20C12.2 17.6 9.2 13.5 9.8 9.2C10.2 6.4 12.8 5 16 5C19.2 5 21.8 6.4 22.2 9.2C22.8 13.5 19.8 17.6 16 20Z"
+          fill={`url(#${`sbTirGrad-${uid}`})`}
+        />
+        <path
+          d="M16 5.8C14.2 5.8 12.6 6.8 11.4 7.3C12 5.6 13.4 4.5 15.1 4.2C14.6 3.2 15.1 2.2 16 1.8C16.9 2.2 17.4 3.2 16.9 4.2C18.6 4.5 20 5.6 20.6 7.3C19.4 6.8 17.8 5.8 16 5.8Z"
+          fill="#5B9A3E"
+        />
+        <ellipse cx="13" cy="9.5" rx="1.5" ry="2.4" transform="rotate(-18 13 9.5)" fill="#FFF" fillOpacity="0.26" />
+        <g fill="#FDE0A6">
+          <ellipse cx="13.8" cy="10" rx="0.6" ry="0.9" />
+          <ellipse cx="18.2" cy="10" rx="0.6" ry="0.9" />
+          <ellipse cx="16" cy="12.5" rx="0.6" ry="0.9" />
+          <ellipse cx="14.2" cy="15" rx="0.6" ry="0.9" />
+          <ellipse cx="17.8" cy="15" rx="0.6" ry="0.9" />
+        </g>
+        <circle cx="25.5" cy="6.5" r="2.6" fill="#4A2B1D" stroke="#FAF3E8" strokeWidth="1" />
+      </svg>
+    ) : (
+      <svg viewBox="0 0 32 32" className="w-7 h-7 sm:w-8 sm:h-8" fill="none" aria-hidden="true">
+        <defs>
+          <radialGradient id={`sbGrad-${uid}`} cx="38%" cy="32%" r="65%">
+            <stop offset="0%" stopColor="#F25C54" />
+            <stop offset="60%" stopColor="#D62828" />
+            <stop offset="100%" stopColor="#8F1419" />
+          </radialGradient>
+        </defs>
+        {/* Berry body */}
+        <path
+          d="M16 28.5C11.2 25.2 6.8 19.6 7.4 13.6C7.9 9.5 11.4 7.5 16 7.5C20.6 7.5 24.1 9.5 24.6 13.6C25.2 19.6 20.8 25.2 16 28.5Z"
+          fill={`url(#${`sbGrad-${uid}`})`}
+        />
+        {/* Leaf crown */}
+        <path
+          d="M16 8.5C13.5 8.5 11.5 9.8 10 10.5C10.8 8.2 12.6 6.8 14.8 6.5C14.2 5.2 14.8 3.6 16 3C17.2 3.6 17.8 5.2 17.2 6.5C19.4 6.8 21.2 8.2 22 10.5C20.5 9.8 18.5 8.5 16 8.5Z"
+          fill="#5B9A3E"
+        />
+        {/* Glossy highlight */}
+        <ellipse cx="12" cy="13.5" rx="2.1" ry="3.5" transform="rotate(-18 12 13.5)" fill="#FFF" fillOpacity="0.26" />
+        {/* Seeds */}
+        <g fill="#FDE0A6">
+          <ellipse cx="13" cy="13" rx="0.7" ry="1.1" />
+          <ellipse cx="19" cy="13" rx="0.7" ry="1.1" />
+          <ellipse cx="16" cy="16" rx="0.7" ry="1.1" />
+          <ellipse cx="11.5" cy="17.5" rx="0.7" ry="1.1" />
+          <ellipse cx="20.5" cy="17.5" rx="0.7" ry="1.1" />
+          <ellipse cx="14" cy="21" rx="0.7" ry="1.1" />
+          <ellipse cx="18" cy="21" rx="0.7" ry="1.1" />
+          <ellipse cx="16" cy="24.5" rx="0.65" ry="1" />
+        </g>
+      </svg>
+    );
+  }
+
+  if (lower.includes("blueberry")) {
+    return isTiramisu ? (
+      <svg viewBox="0 0 32 32" className="w-7 h-7 sm:w-8 sm:h-8" fill="none" aria-hidden="true">
+        <defs>
+          <radialGradient id={`bbTirGrad-${uid}`} cx="35%" cy="30%" r="65%">
+            <stop offset="0%" stopColor="#8574BF" />
+            <stop offset="55%" stopColor="#4F3C80" />
+            <stop offset="100%" stopColor="#261B47" />
+          </radialGradient>
+        </defs>
+        {/* Espresso-sponge & mascarpone base */}
+        <rect x="6" y="21" width="20" height="4.5" rx="1.5" fill="#4A2B1D" />
+        <rect x="6" y="17.5" width="20" height="3.8" rx="1.2" fill="#FAF3E8" stroke="#2E1B12" strokeOpacity="0.18" strokeWidth="0.7" />
+        {/* Two glossy blueberries resting on top */}
+        <circle cx="12" cy="13" r="5.6" fill={`url(#${`bbTirGrad-${uid}`})`} />
+        <circle cx="20.5" cy="13.5" r="5.2" fill={`url(#${`bbTirGrad-${uid}`})`} />
+        <path d="M10.5 8.4L12 9.5L13.5 8.4" stroke="#231842" strokeWidth="1.2" strokeLinecap="round" />
+        <path d="M19.2 9.2L20.5 10.2L21.8 9.2" stroke="#231842" strokeWidth="1.1" strokeLinecap="round" />
+        <ellipse cx="10.2" cy="11.5" rx="1.3" ry="1.9" transform="rotate(-25 10.2 11.5)" fill="#FFF" fillOpacity="0.28" />
+        <ellipse cx="18.8" cy="12" rx="1.2" ry="1.7" transform="rotate(-25 18.8 12)" fill="#FFF" fillOpacity="0.25" />
+        <circle cx="25.5" cy="6.5" r="2.6" fill="#4A2B1D" stroke="#FAF3E8" strokeWidth="1" />
+      </svg>
+    ) : (
+      <svg viewBox="0 0 32 32" className="w-7 h-7 sm:w-8 sm:h-8" fill="none" aria-hidden="true">
+        <defs>
+          <radialGradient id={`bbGrad1-${uid}`} cx="35%" cy="30%" r="65%">
+            <stop offset="0%" stopColor="#7C6BB5" />
+            <stop offset="55%" stopColor="#4A3878" />
+            <stop offset="100%" stopColor="#261B47" />
+          </radialGradient>
+        </defs>
+        {/* Leaf */}
+        <path d="M18 9C20.5 5 25 4.8 27 6.5C25.5 9.5 22 10.8 18 9Z" fill="#5B9A3E" />
+        {/* Back berry */}
+        <circle cx="19.5" cy="14" r="6.8" fill={`url(#${`bbGrad1-${uid}`})`} />
+        {/* Front left berry */}
+        <circle cx="11.5" cy="18.5" r="7.2" fill={`url(#${`bbGrad1-${uid}`})`} />
+        {/* Front right berry */}
+        <circle cx="20.5" cy="20.5" r="6.5" fill={`url(#${`bbGrad1-${uid}`})`} />
+        {/* Calyx crowns */}
+        <path d="M9.8 12.2L11.5 13.5L13.2 12.2" stroke="#231842" strokeWidth="1.3" strokeLinecap="round" />
+        <path d="M19 15L20.5 16.2L22 15" stroke="#231842" strokeWidth="1.2" strokeLinecap="round" />
+        {/* Glossy shines */}
+        <ellipse cx="9.2" cy="16.5" rx="1.6" ry="2.4" transform="rotate(-25 9.2 16.5)" fill="#FFF" fillOpacity="0.28" />
+        <ellipse cx="18.5" cy="19" rx="1.4" ry="2" transform="rotate(-25 18.5 19)" fill="#FFF" fillOpacity="0.24" />
+      </svg>
+    );
+  }
+
+  if (lower.includes("chocolate")) {
+    return isTiramisu ? (
+      <svg viewBox="0 0 32 32" className="w-7 h-7 sm:w-8 sm:h-8" fill="none" aria-hidden="true">
+        {/* Espresso-sponge & mascarpone base */}
+        <rect x="6" y="21.5" width="20" height="4.5" rx="1.5" fill="#4A2B1D" />
+        <rect x="6" y="18" width="20" height="3.8" rx="1.2" fill="#FAF3E8" stroke="#2E1B12" strokeOpacity="0.18" strokeWidth="0.7" />
+        {/* Dark chocolate squares resting on top */}
+        <g transform="rotate(-8 16 12)">
+          <rect x="8.5" y="5.5" width="15" height="13" rx="2.2" fill="#3D2014" />
+          <rect x="10" y="7" width="5.2" height="4.5" rx="0.8" fill="#5D3422" />
+          <rect x="16.8" y="7" width="5.2" height="4.5" rx="0.8" fill="#5D3422" />
+          <rect x="10" y="12.5" width="5.2" height="4.5" rx="0.8" fill="#5D3422" />
+          <rect x="16.8" y="12.5" width="5.2" height="4.5" rx="0.8" fill="#5D3422" />
+          <path d="M10.4 7.4H14.8M17.2 7.4H21.6" stroke="#8C583E" strokeWidth="0.9" strokeLinecap="round" />
+        </g>
+        <circle cx="25.5" cy="6.5" r="2.6" fill="#8C3B1A" stroke="#FAF3E8" strokeWidth="1" />
+      </svg>
+    ) : (
+      <svg viewBox="0 0 32 32" className="w-7 h-7 sm:w-8 sm:h-8" fill="none" aria-hidden="true">
+        <g transform="rotate(-10 16 16)">
+          <rect x="6" y="4.5" width="20" height="23" rx="3" fill="#3D2014" />
+          {/* 6 beveled chocolate squares */}
+          <rect x="8" y="6.5" width="7" height="5.5" rx="1" fill="#5D3422" />
+          <rect x="17" y="6.5" width="7" height="5.5" rx="1" fill="#5D3422" />
+          <rect x="8" y="13.2" width="7" height="5.5" rx="1" fill="#5D3422" />
+          <rect x="17" y="13.2" width="7" height="5.5" rx="1" fill="#5D3422" />
+          <rect x="8" y="20" width="7" height="5.5" rx="1" fill="#5D3422" />
+          <rect x="17" y="20" width="7" height="5.5" rx="1" fill="#5D3422" />
+          {/* Top-left bevel sheen */}
+          <path d="M8.5 7H14.5M17.5 7H23.5M8.5 13.7H14.5M17.5 13.7H23.5" stroke="#8C583E" strokeWidth="1" strokeLinecap="round" />
+        </g>
+      </svg>
+    );
+  }
+
+  if (lower.includes("oreo")) {
+    return isTiramisu ? (
+      <svg viewBox="0 0 32 32" className="w-7 h-7 sm:w-8 sm:h-8" fill="none" aria-hidden="true">
+        {/* Espresso-sponge & mascarpone base */}
+        <rect x="6" y="21.5" width="20" height="4.5" rx="1.5" fill="#4A2B1D" />
+        <rect x="6" y="18" width="20" height="3.8" rx="1.2" fill="#FAF3E8" stroke="#2E1B12" strokeOpacity="0.18" strokeWidth="0.7" />
+        {/* Oreo cookie resting on top */}
+        <ellipse cx="16" cy="14.5" rx="8.8" ry="5.6" fill="#1F1A19" />
+        <ellipse cx="16" cy="12.8" rx="8.4" ry="5.2" fill="#FAF3E8" />
+        <ellipse cx="16" cy="10.4" rx="8.8" ry="5.6" fill="#2F2927" stroke="#1B1716" strokeWidth="0.9" />
+        <ellipse cx="16" cy="10.4" rx="6.2" ry="3.8" stroke="#524946" strokeWidth="0.9" strokeDasharray="1.6 1.6" />
+        <circle cx="25.5" cy="6.5" r="2.6" fill="#4A2B1D" stroke="#FAF3E8" strokeWidth="1" />
+      </svg>
+    ) : (
+      <svg viewBox="0 0 32 32" className="w-7 h-7 sm:w-8 sm:h-8" fill="none" aria-hidden="true">
+        {/* Bottom cookie + white cream peeking */}
+        <ellipse cx="16" cy="19.5" rx="11" ry="7.5" fill="#1F1A19" />
+        <ellipse cx="16" cy="17.2" rx="10.4" ry="7" fill="#FAF3E8" />
+        {/* Top dark cocoa wafer */}
+        <ellipse cx="16" cy="14" rx="11" ry="7.6" fill="#2F2927" stroke="#1B1716" strokeWidth="1" />
+        {/* Embossed cookie ring & dots */}
+        <ellipse cx="16" cy="14" rx="8" ry="5.2" stroke="#524946" strokeWidth="1" strokeDasharray="2 2" />
+        <ellipse cx="16" cy="14" rx="4.2" ry="2.5" stroke="#5E5450" strokeWidth="1" />
+      </svg>
+    );
+  }
+
+  if (lower.includes("biscoff")) {
+    return isTiramisu ? (
+      <svg viewBox="0 0 32 32" className="w-7 h-7 sm:w-8 sm:h-8" fill="none" aria-hidden="true">
+        <defs>
+          <linearGradient id={`bisTirGrad-${uid}`} x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#DC8E46" />
+            <stop offset="100%" stopColor="#A6581E" />
+          </linearGradient>
+        </defs>
+        {/* Back biscuit */}
+        <g transform="rotate(-20 14 14)">
+          <rect x="4" y="7.5" width="18" height="11" rx="2.8" fill={`url(#${`bisTirGrad-${uid}`})`} stroke="#6B340E" strokeWidth="1" />
+          <rect x="6" y="9.5" width="14" height="7" rx="1.4" stroke="#F8D8B0" strokeOpacity="0.6" strokeWidth="0.9" />
+        </g>
+        {/* Front biscuit */}
+        <g transform="rotate(14 18 19)">
+          <rect x="9" y="13.5" width="18" height="11" rx="2.8" fill={`url(#${`bisTirGrad-${uid}`})`} stroke="#6B340E" strokeWidth="1" />
+          <rect x="11" y="15.5" width="14" height="7" rx="1.4" stroke="#F8D8B0" strokeOpacity="0.7" strokeWidth="0.9" />
+          <path d="M14 19H22" stroke="#F8D8B0" strokeOpacity="0.8" strokeWidth="1.2" strokeLinecap="round" />
+        </g>
+        <circle cx="25.5" cy="6.5" r="2.6" fill="#4A2B1D" stroke="#FAF3E8" strokeWidth="1" />
+      </svg>
+    ) : (
+      <svg viewBox="0 0 32 32" className="w-7 h-7 sm:w-8 sm:h-8" fill="none" aria-hidden="true">
+        <defs>
+          <linearGradient id={`bisGrad-${uid}`} x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#DC8E46" />
+            <stop offset="100%" stopColor="#A6581E" />
+          </linearGradient>
+        </defs>
+        <g transform="rotate(-12 16 16)">
+          <rect x="4.5" y="9" width="23" height="14" rx="3.5" fill={`url(#${`bisGrad-${uid}`})`} stroke="#7E3F12" strokeWidth="1" />
+          <rect x="7" y="11.5" width="18" height="9" rx="1.8" stroke="#F8D8B0" strokeOpacity="0.65" strokeWidth="1.1" />
+          <path d="M11 16H21" stroke="#F8D8B0" strokeOpacity="0.8" strokeWidth="1.4" strokeLinecap="round" />
+        </g>
+      </svg>
+    );
+  }
+
+  // Classic (Tiramisu layered square vs Cheesecake wedge)
+  return isTiramisu ? (
+    <svg viewBox="0 0 32 32" className="w-7 h-7 sm:w-8 sm:h-8" fill="none" aria-hidden="true">
+      {/* Classic layered tiramisu slice */}
+      <rect x="5.5" y="8" width="21" height="16" rx="3" fill="#FAF3E8" stroke="#2E1B12" strokeOpacity="0.2" strokeWidth="1" />
+      <rect x="6.5" y="8.5" width="19" height="4.5" rx="1.5" fill="#8C3B1A" />
+      <rect x="6.5" y="13" width="19" height="5.5" fill="#FAF3E8" />
+      <rect x="6.5" y="18.5" width="19" height="5" rx="1.5" fill="#4A2B1D" />
+      <circle cx="12" cy="10.5" r="0.9" fill="#4A2B1D" />
+      <circle cx="18" cy="10.8" r="0.9" fill="#4A2B1D" />
+    </svg>
+  ) : (
+    <svg viewBox="0 0 32 32" className="w-7 h-7 sm:w-8 sm:h-8" fill="none" aria-hidden="true">
+      {/* Classic cheesecake slice with digestive crust & cream swirl */}
+      <path d="M5.5 18.5L26.5 13V22.5L5.5 24.5V18.5Z" fill="#C99652" />
+      <path d="M5.5 12.5L26.5 8.5V13.5L5.5 18.5V12.5Z" fill="#FAF3E8" stroke="#B8844A" strokeOpacity="0.45" strokeWidth="0.9" />
+      <path d="M16 7C13.8 7 12.5 8.4 12.5 9.8C12.5 11 13.8 11.5 16 11.5C18.2 11.5 19.5 11 19.5 9.8C19.5 8.4 18.2 7 16 7Z" fill="#F2E2CC" stroke="#B8844A" strokeWidth="0.9" />
+    </svg>
+  );
+}
 
 export default function MenuSection() {
   const sectionRef = useRef<HTMLElement | null>(null);
@@ -616,6 +860,13 @@ export default function MenuSection() {
     stepBy(delta);
   };
 
+  const handleJumpToCard = (targetIdx: number) => {
+    if (targetIdx === activeIndex) return;
+    let delta = (targetIdx - activeIndex + N) % N;
+    if (delta > N / 2) delta -= N;
+    stepBy(delta);
+  };
+
   return (
     <section
       ref={sectionRef}
@@ -662,7 +913,7 @@ export default function MenuSection() {
         onPointerUp={handleStagePointerEnd}
         onPointerCancel={handleStagePointerEnd}
         onWheel={handleStageWheel}
-        className="relative w-full h-[430px] sm:h-[510px] flex items-center justify-center select-none touch-pan-y cursor-grab active:cursor-grabbing"
+        className="relative w-full h-[470px] sm:h-[550px] flex items-center justify-center select-none touch-pan-y cursor-grab active:cursor-grabbing pb-10"
       >
         {SLOTS.map((slotOffset, sIdx) => {
           const itemIdx = (((activeIndex + slotOffset) % N) + N) % N;
@@ -711,7 +962,7 @@ export default function MenuSection() {
                 ref={(el) => {
                   contentRefs.current[sIdx] = el;
                 }}
-                className="w-full h-full flex flex-col justify-between text-[#2E1B12] will-change-transform"
+                className="relative w-full h-full flex flex-col justify-between text-[#2E1B12] will-change-transform"
               >
                 {/* Top clean meta */}
                 <div className="flex items-center justify-between text-[10px] tracking-[0.14em] uppercase opacity-75">
@@ -753,6 +1004,29 @@ export default function MenuSection() {
                     {isCheesecake ? "Cream Cheese • Digestive Base" : "Mascarpone • Eggless Sponge"}
                   </span>
                 </div>
+
+                {/* Individual clickable flavour icon synced with card content transition */}
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    if (slotOffset !== 0) stepBy(slotOffset);
+                  }}
+                  title={item.name}
+                  aria-label={`Center ${item.name}`}
+                  aria-pressed={isCenter}
+                  className={`absolute -bottom-19 sm:-bottom-20 left-1/2 -translate-x-1/2 flex items-center justify-center w-11 h-11 sm:w-12 sm:h-12 transition-transform duration-300 cursor-pointer ${
+                    isCheesecake
+                      ? isCenter
+                        ? "rounded-full bg-[#FAF3E8] border-2 border-[#8C3B1A] shadow-md scale-110"
+                        : "rounded-full bg-[#FAF3E8] border border-[#B8844A]/45 hover:bg-[#F3E3CF] shadow-sm"
+                      : isCenter
+                        ? "rounded-xl bg-[#EAD7C0] border-2 border-[#8C3B1A] shadow-md scale-110"
+                        : "rounded-xl bg-[#EFE3D2] border border-[#2E1B12]/25 hover:bg-[#E4D1B9] shadow-sm"
+                  }`}
+                >
+                  <FlavourIcon name={item.name} category={item.category} />
+                </button>
               </div>
             </div>
           );
