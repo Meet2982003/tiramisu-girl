@@ -448,35 +448,76 @@ export default function MenuSection() {
     }
 
     const ctx = gsap.context(() => {
-      gsap.fromTo(
+      const tl = gsap.timeline({ defaults: { force3D: true } });
+
+      tl.fromTo(
         backdrop,
         { opacity: 0 },
-        { opacity: 1, duration: 0.45, ease: "power2.out" }
-      );
-
-      gsap.fromTo(
-        card,
-        { x: fromX, y: fromY, scale: fromScale, opacity: 0.25 },
-        {
-          x: 0,
-          y: 0,
-          scale: 1,
-          opacity: 1,
-          duration: 0.65,
-          ease: "power3.out",
-          clearProps: "transform",
-        }
-      );
-
-      gsap.from("[data-modal-stagger]", {
-        x: 24,
-        opacity: 0,
-        duration: 0.55,
-        stagger: 0.06,
-        delay: 0.16,
-        ease: "power3.out",
-        clearProps: "transform",
-      });
+        { opacity: 1, duration: 0.36, ease: "power2.out" },
+        0
+      )
+        .fromTo(
+          card,
+          { x: fromX, y: fromY, scale: fromScale, opacity: 0 },
+          {
+            x: 0,
+            y: 0,
+            scale: 1,
+            opacity: 1,
+            duration: 0.52,
+            ease: "expo.out",
+            clearProps: "transform",
+          },
+          0
+        )
+        .from(
+          "[data-modal-photo]",
+          {
+            scale: 0.92,
+            opacity: 0,
+            duration: 0.55,
+            ease: "power3.out",
+            clearProps: "transform",
+          },
+          0.14
+        )
+        .from(
+          "[data-modal-stagger]",
+          {
+            x: 28,
+            opacity: 0,
+            duration: 0.58,
+            stagger: 0.065,
+            ease: "power3.out",
+            clearProps: "transform",
+          },
+          0.28
+        )
+        .from(
+          "[data-highlight-pill]",
+          {
+            scale: 0.86,
+            y: 8,
+            opacity: 0,
+            duration: 0.42,
+            stagger: 0.06,
+            ease: "back.out(1.6)",
+            clearProps: "transform",
+          },
+          0.32
+        )
+        .fromTo(
+          "[data-highlight-pill]",
+          { boxShadow: "0 0 0 0 rgba(140, 59, 26, 0.28)" },
+          {
+            boxShadow: "0 0 0 6px rgba(140, 59, 26, 0)",
+            duration: 0.85,
+            stagger: 0.08,
+            ease: "power2.out",
+            clearProps: "boxShadow",
+          },
+          0.58
+        );
     });
 
     return () => ctx.revert();
@@ -744,7 +785,10 @@ export default function MenuSection() {
               className="md:col-span-5 p-7 sm:p-8 flex flex-col items-center justify-center border-b md:border-b-0 md:border-r border-[#2E1B12]/10"
               style={{ backgroundColor: modalItem.activeBg }}
             >
-              <div className="w-56 h-56 sm:w-68 sm:h-68 rounded-2xl overflow-hidden">
+              <div
+                data-modal-photo
+                className="w-56 h-56 sm:w-68 sm:h-68 rounded-2xl overflow-hidden will-change-transform"
+              >
                 <img
                   src={modalItem.image}
                   alt={modalItem.name}
@@ -752,8 +796,11 @@ export default function MenuSection() {
                 />
               </div>
 
-              <div className="mt-5 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#FAF3E8] border border-[#2E1B12]/15 text-xs font-semibold text-[#2E1B12]">
-                <span className="h-2 w-2 rounded-full bg-[#8C3B1A]" />
+              <div
+                data-highlight-pill
+                className="mt-5 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#FAF3E8] border border-[#8C3B1A]/25 text-xs font-semibold text-[#2E1B12] shadow-sm"
+              >
+                <span className="h-2 w-2 rounded-full bg-[#8C3B1A] animate-pulse" />
                 <span>100% Eggless &bull; Pure Veg</span>
               </div>
             </div>
@@ -773,13 +820,22 @@ export default function MenuSection() {
               </div>
 
               <div data-modal-stagger className="flex flex-wrap gap-2">
-                <span className="px-3 py-1 rounded-full bg-[#8C3B1A]/10 border border-[#8C3B1A]/20 text-xs font-semibold text-[#8C3B1A]">
+                <span
+                  data-highlight-pill
+                  className="px-3.5 py-1.5 rounded-full bg-[#8C3B1A]/12 border border-[#8C3B1A]/25 text-xs font-semibold text-[#8C3B1A]"
+                >
                   No Added Extra Sugar
                 </span>
-                <span className="px-3 py-1 rounded-full bg-[#8C3B1A]/10 border border-[#8C3B1A]/20 text-xs font-semibold text-[#8C3B1A]">
+                <span
+                  data-highlight-pill
+                  className="px-3.5 py-1.5 rounded-full bg-[#8C3B1A]/12 border border-[#8C3B1A]/25 text-xs font-semibold text-[#8C3B1A]"
+                >
                   All-Natural &amp; Homemade
                 </span>
-                <span className="px-3 py-1 rounded-full bg-[#8C3B1A]/10 border border-[#8C3B1A]/20 text-xs font-semibold text-[#8C3B1A]">
+                <span
+                  data-highlight-pill
+                  className="px-3.5 py-1.5 rounded-full bg-[#8C3B1A]/12 border border-[#8C3B1A]/25 text-xs font-semibold text-[#8C3B1A]"
+                >
                   Eggless &amp; Pure Veg
                 </span>
               </div>
