@@ -38,12 +38,12 @@ export default function IntroOverlay() {
         ease: "power2.inOut",
       });
 
-      // Start dissolving the brown screen slowly while characters disappear
+      // Dissolve the brown screen smoothly while characters disappear
       tl.to(
         overlayRef.current,
         {
           opacity: 0,
-          duration: 3.1,
+          duration: 2.35,
           ease: "power2.out",
           onComplete: () => {
             setDone(true);
@@ -58,19 +58,19 @@ export default function IntroOverlay() {
           window.dispatchEvent(new Event("tiramisu:intro-done"));
         },
         [],
-        1.15
+        0.95
       );
 
-      // Slowly fade out the final "T" at the end
+      // Fade out the final "T" crisply right after the word finishes collapsing
       tl.to(
         wordRef.current,
         {
           opacity: 0,
           y: 10,
-          duration: 1.1,
-          ease: "power2.out",
+          duration: 0.55,
+          ease: "power2.in",
         },
-        1.8
+        1.25
       );
     });
 
