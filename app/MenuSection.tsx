@@ -229,6 +229,7 @@ const MENU_ITEMS: MenuItem[] = [
 
 const N = MENU_ITEMS.length;
 const SLOTS = [-3, -2, -1, 0, 1, 2, 3];
+const THUMB_SLOTS = [-4, -3, -2, -1, 0, 1, 2, 3, 4];
 
 function FlavourIcon({ name, category }: { name: string; category: "tiramisu" | "cheesecake" }) {
   const uid = useId();
@@ -478,12 +479,14 @@ export default function MenuSection() {
   const sectionRef = useRef<HTMLElement | null>(null);
   const slotRefs = useRef<(HTMLDivElement | null)[]>([]);
   const contentRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const thumbTrackRef = useRef<HTMLDivElement | null>(null);
   const autoTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const inViewRef = useRef(true);
   const directionRef = useRef(1);
   const phaseRef = useRef<"idle" | "exiting" | "entering">("idle");
   const queuedDeltaRef = useRef(0);
   const swapTweenRef = useRef<gsap.core.Tween | null>(null);
+  const thumbTweenRef = useRef<gsap.core.Tween | null>(null);
   const dragStartXRef = useRef<number | null>(null);
   const didSwipeRef = useRef(false);
   const wheelLockRef = useRef(0);
@@ -560,6 +563,18 @@ export default function MenuSection() {
     queuedDeltaRef.current = delta;
     phaseRef.current = "exiting";
     swapTweenRef.current?.kill();
+    thumbTweenRef.current?.kill();
+
+    if (thumbTrackRef.current) {
+      thumbTweenRef.current = gsap.to(thumbTrackRef.current, {
+        x: -dir * 16,
+        opacity: 0.25,
+        duration: 0.28,
+        ease: "sine.in",
+        force3D: true,
+      });
+    }
+
     swapTweenRef.current = gsap.to(targets, {
       x: -dir * 16,
       opacity: 0,
@@ -594,6 +609,21 @@ export default function MenuSection() {
     const targets = contentRefs.current.filter(Boolean) as HTMLDivElement[];
     phaseRef.current = "entering";
     swapTweenRef.current?.kill();
+
+    if (thumbTrackRef.current) {
+      thumbTweenRef.current?.kill();
+      thumbTweenRef.current = gsap.fromTo(
+        thumbTrackRef.current,
+        { x: dir * 20, opacity: 0.25, force3D: true },
+        { x: 0, opacity: 1, duration: 0.52, ease: "power3.out", force3D: true }
+      );
+      gsap.fromTo(
+        "[data-active-thumb]",
+        { y: 2, scale: 0.95, force3D: true },
+        { y: -6, scale: 1.18, duration: 0.46, ease: "back.out(1.8)", force3D: true }
+      );
+    }
+
     swapTweenRef.current = gsap.fromTo(
       targets,
       { x: dir * 20, opacity: 0, scale: 0.97, force3D: true },
@@ -913,7 +943,7 @@ export default function MenuSection() {
         onPointerUp={handleStagePointerEnd}
         onPointerCancel={handleStagePointerEnd}
         onWheel={handleStageWheel}
-        className="relative w-full h-[470px] sm:h-[550px] flex items-center justify-center select-none touch-pan-y cursor-grab active:cursor-grabbing pb-10"
+        className="relative w-full h-[410px] sm:h-[470px] flex items-center justify-center select-none touch-pan-y cursor-grab active:cursor-grabbing"
       >
         {SLOTS.map((slotOffset, sIdx) => {
           const itemIdx = (((activeIndex + slotOffset) % N) + N) % N;
@@ -1004,33 +1034,62 @@ export default function MenuSection() {
                     {isCheesecake ? "Cream Cheese • Digestive Base" : "Mascarpone • Eggless Sponge"}
                   </span>
                 </div>
-
-                {/* Individual clickable flavour icon synced with card content transition */}
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    if (slotOffset !== 0) stepBy(slotOffset);
-                  }}
-                  title={item.name}
-                  aria-label={`Center ${item.name}`}
-                  aria-pressed={isCenter}
-                  className={`absolute -bottom-19 sm:-bottom-20 left-1/2 -translate-x-1/2 flex items-center justify-center w-11 h-11 sm:w-12 sm:h-12 transition-transform duration-300 cursor-pointer ${
-                    isCheesecake
-                      ? isCenter
-                        ? "rounded-full bg-[#FAF3E8] border-2 border-[#8C3B1A] shadow-md scale-110"
-                        : "rounded-full bg-[#FAF3E8] border border-[#B8844A]/45 hover:bg-[#F3E3CF] shadow-sm"
-                      : isCenter
-                        ? "rounded-xl bg-[#EAD7C0] border-2 border-[#8C3B1A] shadow-md scale-110"
-                        : "rounded-xl bg-[#EFE3D2] border border-[#2E1B12]/25 hover:bg-[#E4D1B9] shadow-sm"
-                  }`}
-                >
-                  <FlavourIcon name={item.name} category={item.category} />
-                </button>
               </div>
             </div>
           );
         })}
+      </div>
+
+      {/* Centered Sliding Thumb Strip — Active Thumb Always Stays at Center */}
+      <div
+        data-menu-reveal
+        className="max-w-3xl mx-auto px-4 mt-2 sm:mt-3 overflow-x-clip"
+        style={{
+          maskImage: "linear-gradient(to right, transparent 0%, black 12%, black 88%, transparent 100%)",
+          WebkitMaskImage: "linear-gradient(to right, transparent 0%, black 12%, black 88%, transparent 100%)",
+        }}
+      >
+        <div className="relative h-24 flex items-center justify-center">
+          {/* Stationary bright active center ring lifted slightly so the active thumb pops out */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-[calc(50%+6px)] z-10 w-[50px] h-[50px] sm:w-[58px] sm:h-[58px] rounded-full border-[2.5px] border-[#D95D24] ring-2 ring-[#8C3B1A]/30 shadow-[0_8px_20px_rgba(217,93,36,0.3)]"
+          />
+          <div
+            ref={thumbTrackRef}
+            className="flex items-center justify-center gap-2.5 sm:gap-3 will-change-transform"
+          >
+            {THUMB_SLOTS.map((slotOffset) => {
+              const itemIdx = (((activeIndex + slotOffset) % N) + N) % N;
+              const item = MENU_ITEMS[itemIdx];
+              const isSelected = slotOffset === 0;
+              const absD = Math.abs(slotOffset);
+              const thumbOpacity = absD === 0 ? 1 : absD === 1 ? 0.92 : absD === 2 ? 0.8 : absD === 3 ? 0.58 : 0.35;
+
+              return (
+                <button
+                  key={slotOffset}
+                  type="button"
+                  data-active-thumb={isSelected ? "true" : undefined}
+                  onClick={() => {
+                    if (slotOffset !== 0) stepBy(slotOffset);
+                  }}
+                  title={item.name}
+                  aria-label={`Jump to ${item.name}`}
+                  aria-pressed={isSelected}
+                  style={{ opacity: thumbOpacity }}
+                  className={`shrink-0 flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12 rounded-full cursor-pointer ${
+                    isSelected
+                      ? "bg-[#FAF3E8] -translate-y-1.5 scale-[1.18]"
+                      : "bg-[#EFE3D2]/85 border border-[#2E1B12]/18 hover:bg-[#FAF3E8] hover:border-[#8C3B1A]/50 shadow-sm"
+                  }`}
+                >
+                  <FlavourIcon name={item.name} category={item.category} />
+                </button>
+              );
+            })}
+          </div>
+        </div>
       </div>
 
       {/* Two-Part Split Product Detail Modal (GSAP Origin-Expanding) */}
