@@ -6,6 +6,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 interface MenuItem {
   code: string;
+  category: "tiramisu" | "cheesecake";
   name: string;
   meta: string;
   note: string;
@@ -22,6 +23,7 @@ interface MenuItem {
 const MENU_ITEMS: MenuItem[] = [
   {
     code: "01",
+    category: "tiramisu",
     name: "Classic Tiramisu",
     meta: "₹120 • 130 g",
     note: "Dark cocoa & mascarpone",
@@ -38,6 +40,24 @@ const MENU_ITEMS: MenuItem[] = [
   },
   {
     code: "02",
+    category: "cheesecake",
+    name: "Classic Cheesecake",
+    meta: "Square box",
+    note: "Cream cheese & vanilla",
+    image: "/menu/cheesecake.jpg",
+    accentBorder: "#B8844A",
+    activeBg: "#F3E8D6",
+    description:
+      "Velvety, chilled classic cream cheese layered over a wholesome digestive biscuit crust with a light cream swirl.",
+    ingredients:
+      "Homemade cream cheese, fresh whipped cream, natural vanilla, and a toasted digestive biscuit base. 100% eggless, pure veg, and no extra added sugar.",
+    calories: "~255 kcal / box",
+    weight: "130 g (Square Box)",
+    base: "Digestive biscuit base",
+  },
+  {
+    code: "03",
+    category: "tiramisu",
     name: "Chocolate Tiramisu",
     meta: "Square box",
     note: "Dark ganache & cocoa cream",
@@ -53,7 +73,25 @@ const MENU_ITEMS: MenuItem[] = [
     base: "Eggless cocoa sponge",
   },
   {
-    code: "03",
+    code: "04",
+    category: "cheesecake",
+    name: "Chocolate Cheesecake",
+    meta: "Square box",
+    note: "Cream cheese & dark ganache",
+    image: "/menu/chocolate-cheesecake.jpg",
+    accentBorder: "#5E3724",
+    activeBg: "#EDE0D4",
+    description:
+      "Silky chocolate cream cheese finished with dark chocolate ganache and chocolate chunks on a digestive biscuit base.",
+    ingredients:
+      "Homemade cream cheese, pure dark chocolate ganache, dark chocolate pieces, and a toasted digestive biscuit base. 100% eggless, pure veg, and no extra added sugar.",
+    calories: "~295 kcal / box",
+    weight: "130 g (Square Box)",
+    base: "Digestive biscuit base",
+  },
+  {
+    code: "05",
+    category: "tiramisu",
     name: "Oreo Tiramisu",
     meta: "Square box",
     note: "Crushed cocoa biscuits",
@@ -61,47 +99,101 @@ const MENU_ITEMS: MenuItem[] = [
     accentBorder: "#3A3432",
     activeBg: "#E4DFD9",
     description:
-      "Light cookies-and-cream mascarpone folded with crushed dark cocoa biscuits and topped with a whole sandwich cookie.",
+      "Light cookies-and-cream mascarpone folded with crushed dark cocoa biscuits over espresso-kissed sponge and topped with a whole cookie.",
     ingredients:
-      "Homemade whipped cream cheese & mascarpone, crushed dark cocoa biscuits, vanilla bean essence, and a cocoa biscuit base. All-natural and 100% eggless.",
+      "Homemade whipped mascarpone cream, crushed dark cocoa biscuits, vanilla bean essence, and eggless cocoa sponge. All-natural, 100% eggless, and no extra added sugar.",
     calories: "~285 kcal / box",
     weight: "130 g (Square Box)",
-    base: "Crushed biscuit base",
+    base: "Eggless cocoa sponge",
   },
   {
-    code: "04",
-    name: "Strawberry Cheesecake",
+    code: "06",
+    category: "cheesecake",
+    name: "Oreo Cheesecake",
     meta: "Square box",
-    note: "Fresh berry compote",
-    image: "/menu/strawberry.jpg",
+    note: "Cream cheese & crushed oreo",
+    image: "/menu/oreo-cheesecake.jpg",
+    accentBorder: "#4A4340",
+    activeBg: "#ECE8E3",
+    description:
+      "Smooth cookies-and-cream cheesecake folded with crushed Oreo biscuits over a crisp digestive biscuit base.",
+    ingredients:
+      "Homemade cream cheese, fresh whipped cream, crushed Oreo biscuits, and a toasted digestive biscuit base. 100% eggless, pure veg, and no extra added sugar.",
+    calories: "~290 kcal / box",
+    weight: "130 g (Square Box)",
+    base: "Digestive biscuit base",
+  },
+  {
+    code: "07",
+    category: "tiramisu",
+    name: "Strawberry Tiramisu",
+    meta: "Square box",
+    note: "Berry & mascarpone",
+    image: "/menu/strawberry-tiramisu.jpg",
     accentBorder: "#A63A3B",
     activeBg: "#F2DCD9",
     description:
-      "Slow-simmered homemade strawberry compote swirled into creamy cheesecake over a crisp digestive biscuit base.",
+      "Slow-simmered homemade strawberry compote layered with velvety whipped mascarpone and light eggless sponge.",
     ingredients:
-      "Fresh strawberries, homemade cream cheese & whipped cream, digestive biscuit crust, and a whole fresh strawberry garnish. No artificial syrup or extra added sugar.",
+      "Fresh strawberries, homemade whipped mascarpone cream, light eggless sponge, and natural berry reduction. No artificial syrup or extra added sugar.",
+    calories: "~245 kcal / box",
+    weight: "130 g (Square Box)",
+    base: "Eggless vanilla sponge",
+  },
+  {
+    code: "08",
+    category: "cheesecake",
+    name: "Strawberry Cheesecake",
+    meta: "Square box",
+    note: "Crushed strawberry & cream cheese",
+    image: "/menu/strawberry-cheesecake.jpg",
+    accentBorder: "#B24849",
+    activeBg: "#F6E5E3",
+    description:
+      "Slow-simmered homemade strawberry compote swirled into creamy cream cheese over a crisp digestive biscuit base.",
+    ingredients:
+      "Homemade cream cheese, fresh strawberries, whipped cream, and a toasted digestive biscuit base. No artificial syrup or extra added sugar.",
     calories: "~245 kcal / box",
     weight: "130 g (Square Box)",
     base: "Digestive biscuit base",
   },
   {
-    code: "05",
+    code: "09",
+    category: "tiramisu",
     name: "Blueberry Tiramisu",
     meta: "Square box",
     note: "Wild blueberry swirl",
-    image: "/menu/blueberry.jpg",
+    image: "/menu/blueberry-tiramisu.jpg",
     accentBorder: "#4E3F6B",
     activeBg: "#E3DDEC",
     description:
-      "Glossy wild blueberry compote with whole berries layered over smooth cheesecake cream and a golden digestive base.",
+      "Glossy wild blueberry compote with whole berries layered over velvety homemade mascarpone cream and eggless sponge.",
     ingredients:
-      "Whole wild blueberries, homemade cream cheese & whipped cream, and a wholesome digestive biscuit crust. Prepared fresh with no extra added sugar.",
-    calories: "~250 kcal / box",
+      "Whole wild blueberries, homemade whipped mascarpone cream, freshly brewed coffee-kissed eggless sponge, and natural berry glaze. Prepared fresh with no extra added sugar.",
+    calories: "~255 kcal / box",
+    weight: "130 g (Square Box)",
+    base: "Eggless espresso sponge",
+  },
+  {
+    code: "10",
+    category: "cheesecake",
+    name: "Blueberry Cheesecake",
+    meta: "Square box",
+    note: "Cream cheese & wild berries",
+    image: "/menu/blueberry-cheesecake.jpg",
+    accentBorder: "#5D4B7D",
+    activeBg: "#EAE5F2",
+    description:
+      "Rich homemade cream cheese topped with glossy wild blueberry compote over a crisp digestive biscuit base.",
+    ingredients:
+      "Homemade cream cheese, fresh whipped cream, whole wild blueberry compote, and a golden digestive biscuit base. 100% eggless, pure veg, and no extra added sugar.",
+    calories: "~260 kcal / box",
     weight: "130 g (Square Box)",
     base: "Digestive biscuit base",
   },
   {
-    code: "06",
+    code: "11",
+    category: "tiramisu",
     name: "Biscoff Tiramisu",
     meta: "Square box",
     note: "Caramelised biscuit cream",
@@ -117,18 +209,19 @@ const MENU_ITEMS: MenuItem[] = [
     base: "Eggless espresso sponge",
   },
   {
-    code: "07",
-    name: "Classic Cheesecake",
+    code: "12",
+    category: "cheesecake",
+    name: "Biscoff Cheesecake",
     meta: "Square box",
-    note: "Creamy chilled square",
-    image: "/menu/cheesecake.jpg",
-    accentBorder: "#B8844A",
-    activeBg: "#EFE0CA",
+    note: "Cream cheese & spiced lotus",
+    image: "/menu/biscoff-cheesecake.jpg",
+    accentBorder: "#BD7239",
+    activeBg: "#F3E3CF",
     description:
-      "Velvety, chilled classic cheesecake layered over a wholesome digestive biscuit crust with a light cream swirl.",
+      "Smooth cream cheese layered over a digestive biscuit base and topped with melted Lotus Biscoff spread and crumbs.",
     ingredients:
-      "Homemade cream cheese, fresh whipped cream, natural vanilla, and a toasted digestive biscuit base. 100% eggless, pure veg, and no extra added sugar.",
-    calories: "~255 kcal / box",
+      "Homemade cream cheese, fresh whipped cream, caramelised Lotus Biscoff spread, crushed Biscoff crumbs, and a digestive biscuit base. 100% eggless and no extra added sugar.",
+    calories: "~305 kcal / box",
     weight: "130 g (Square Box)",
     base: "Digestive biscuit base",
   },
@@ -144,8 +237,12 @@ export default function MenuSection() {
   const autoTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const inViewRef = useRef(true);
   const directionRef = useRef(1);
-  const isTransitioningRef = useRef(false);
+  const phaseRef = useRef<"idle" | "exiting" | "entering">("idle");
+  const queuedDeltaRef = useRef(0);
   const swapTweenRef = useRef<gsap.core.Tween | null>(null);
+  const dragStartXRef = useRef<number | null>(null);
+  const didSwipeRef = useRef(false);
+  const wheelLockRef = useRef(0);
 
   // Modal refs & origin rect for GSAP FLIP-like expand animation
   const modalBackdropRef = useRef<HTMLDivElement | null>(null);
@@ -182,9 +279,18 @@ export default function MenuSection() {
     });
   }, []);
 
-  // Two-phase transition: smoothly slide/fade old content out -> swap index at opacity 0 -> slide/fade new content in
+  // Preload & decode all product images once so card swaps never hitch on image decode
+  useEffect(() => {
+    MENU_ITEMS.forEach((item) => {
+      const img = new window.Image();
+      img.src = item.image;
+      img.decode?.().catch(() => {});
+    });
+  }, []);
+
+  // Two-phase transition: smoothly slide/fade old content out -> swap index -> slide/fade new content in
+  // Queues rapid swipes during exit and smoothly redirects during enter so there is never a mid-fade snap
   const stepBy = useCallback((delta: number) => {
-    if (isTransitioningRef.current) return;
     const dir = delta >= 0 ? 1 : -1;
     directionRef.current = dir;
 
@@ -202,16 +308,25 @@ export default function MenuSection() {
       return;
     }
 
-    isTransitioningRef.current = true;
+    if (phaseRef.current === "exiting") {
+      queuedDeltaRef.current += delta;
+      return;
+    }
+
+    queuedDeltaRef.current = delta;
+    phaseRef.current = "exiting";
     swapTweenRef.current?.kill();
     swapTweenRef.current = gsap.to(targets, {
-      x: -dir * 20,
+      x: -dir * 16,
       opacity: 0,
-      scale: 0.96,
-      duration: 0.42,
-      ease: "power2.inOut",
+      scale: 0.97,
+      duration: 0.28,
+      ease: "sine.in",
+      force3D: true,
       onComplete: () => {
-        setActiveIndex((prev) => (((prev + delta) % N) + N) % N);
+        const totalDelta = queuedDeltaRef.current || delta;
+        queuedDeltaRef.current = 0;
+        setActiveIndex((prev) => (((prev + totalDelta) % N) + N) % N);
       },
     });
   }, []);
@@ -227,24 +342,26 @@ export default function MenuSection() {
       typeof window !== "undefined" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches
     ) {
-      isTransitioningRef.current = false;
+      phaseRef.current = "idle";
       return;
     }
 
     const dir = directionRef.current;
     const targets = contentRefs.current.filter(Boolean) as HTMLDivElement[];
+    phaseRef.current = "entering";
     swapTweenRef.current?.kill();
     swapTweenRef.current = gsap.fromTo(
       targets,
-      { x: dir * 24, opacity: 0, scale: 0.96 },
+      { x: dir * 20, opacity: 0, scale: 0.97, force3D: true },
       {
         x: 0,
         opacity: 1,
         scale: 1,
-        duration: 0.75,
-        ease: "power2.out",
+        duration: 0.52,
+        ease: "power3.out",
+        force3D: true,
         onComplete: () => {
-          isTransitioningRef.current = false;
+          phaseRef.current = "idle";
         },
       }
     );
@@ -410,6 +527,10 @@ export default function MenuSection() {
   }, [modalItem, closeModal]);
 
   const handleSlotClick = (slotOffset: number, sIdx: number) => {
+    if (didSwipeRef.current) {
+      didSwipeRef.current = false;
+      return;
+    }
     const itemIdx = (((activeIndex + slotOffset) % N) + N) % N;
     const clickedEl = slotRefs.current[sIdx];
     modalOriginRef.current = clickedEl ? clickedEl.getBoundingClientRect() : null;
@@ -418,6 +539,36 @@ export default function MenuSection() {
       stepBy(slotOffset);
     }
     setModalItem(MENU_ITEMS[itemIdx]);
+  };
+
+  const handleStagePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    dragStartXRef.current = e.clientX;
+    didSwipeRef.current = false;
+  };
+
+  const handleStagePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (dragStartXRef.current === null) return;
+    const dx = e.clientX - dragStartXRef.current;
+    if (Math.abs(dx) >= 110) {
+      didSwipeRef.current = true;
+      dragStartXRef.current = e.clientX;
+      stepBy(dx < 0 ? 1 : -1);
+    }
+  };
+
+  const handleStagePointerEnd = () => {
+    dragStartXRef.current = null;
+  };
+
+  const handleStageWheel = (e: React.WheelEvent<HTMLDivElement>) => {
+    if (Math.abs(e.deltaX) > 32 && Math.abs(e.deltaX) > Math.abs(e.deltaY)) {
+      const now = Date.now();
+      if (now - wheelLockRef.current > 320) {
+        wheelLockRef.current = now;
+        stepBy(e.deltaX > 0 ? 1 : -1);
+      }
+    }
   };
 
   const handleArrowClick = (delta: number) => {
@@ -437,7 +588,7 @@ export default function MenuSection() {
               The menu
             </h2>
             <p className="mt-1.5 text-sm sm:text-base text-[#2E1B12]/72">
-              Click any square box to view ingredients and details.
+              Swipe or drag cards, or click any square box to view ingredients and details.
             </p>
           </div>
 
@@ -465,12 +616,18 @@ export default function MenuSection() {
       {/* Fixed 3D Perspective Card Frames — Content Swaps Inside */}
       <div
         data-menu-reveal
-        className="relative w-full h-[430px] sm:h-[510px] flex items-center justify-center select-none"
+        onPointerDown={handleStagePointerDown}
+        onPointerMove={handleStagePointerMove}
+        onPointerUp={handleStagePointerEnd}
+        onPointerCancel={handleStagePointerEnd}
+        onWheel={handleStageWheel}
+        className="relative w-full h-[430px] sm:h-[510px] flex items-center justify-center select-none touch-pan-y cursor-grab active:cursor-grabbing"
       >
         {SLOTS.map((slotOffset, sIdx) => {
           const itemIdx = (((activeIndex + slotOffset) % N) + N) % N;
           const item = MENU_ITEMS[itemIdx];
           const isCenter = slotOffset === 0;
+          const isCheesecake = item.category === "cheesecake";
 
           return (
             <div
@@ -488,10 +645,16 @@ export default function MenuSection() {
                 }
               }}
               aria-label={`View details for ${item.name}`}
-              className={`absolute w-[240px] sm:w-[285px] h-[350px] sm:h-[410px] rounded-2xl p-4 sm:p-5 cursor-pointer transition-colors duration-300 ${
+              className={`absolute w-[240px] sm:w-[285px] h-[350px] sm:h-[410px] p-4 sm:p-5 cursor-pointer transition-[background-color,border-color,border-radius] duration-500 ease-out ${
+                isCheesecake ? "rounded-[28px]" : "rounded-2xl"
+              } ${
                 isCenter
-                  ? "border-2 shadow-[0_24px_56px_rgba(46,27,18,0.18),0_6px_16px_rgba(46,27,18,0.08)]"
-                  : "border border-[#2E1B12]/25 bg-[#EFE3D2] shadow-[0_10px_26px_rgba(46,27,18,0.08)]"
+                  ? isCheesecake
+                    ? "border-2 ring-1 ring-inset ring-[#2E1B12]/12 shadow-[0_24px_56px_rgba(46,27,18,0.18),0_6px_16px_rgba(46,27,18,0.08)]"
+                    : "border-2 shadow-[0_24px_56px_rgba(46,27,18,0.18),0_6px_16px_rgba(46,27,18,0.08)]"
+                  : isCheesecake
+                    ? "border border-[#2E1B12]/25 bg-[#F5EDE0] ring-1 ring-inset ring-[#2E1B12]/10 shadow-[0_10px_26px_rgba(46,27,18,0.08)]"
+                    : "border border-[#2E1B12]/25 bg-[#EFE3D2] shadow-[0_10px_26px_rgba(46,27,18,0.08)]"
               }`}
               style={
                 isCenter
@@ -507,11 +670,13 @@ export default function MenuSection() {
                 ref={(el) => {
                   contentRefs.current[sIdx] = el;
                 }}
-                className="w-full h-full flex flex-col justify-between text-[#2E1B12]"
+                className="w-full h-full flex flex-col justify-between text-[#2E1B12] will-change-transform"
               >
                 {/* Top clean meta */}
                 <div className="flex items-center justify-between text-[10px] tracking-[0.14em] uppercase opacity-75">
-                  <span>100% Eggless</span>
+                  <span className={isCheesecake ? "font-semibold text-[#8C3B1A]" : ""}>
+                    {isCheesecake ? "Cheesecake • Eggless" : "Tiramisu • Eggless"}
+                  </span>
                   <span className={isCenter ? "font-semibold text-[#8C3B1A]" : ""}>
                     {item.meta}
                   </span>
@@ -520,7 +685,9 @@ export default function MenuSection() {
                 {/* Center framed photo + title */}
                 <div className="relative flex flex-col items-center justify-center my-auto py-2">
                   <div
-                    className={`w-40 h-40 sm:w-48 sm:h-48 rounded-2xl overflow-hidden ${
+                    className={`w-40 h-40 sm:w-48 sm:h-48 overflow-hidden ${
+                      isCheesecake ? "rounded-[24px]" : "rounded-2xl"
+                    } ${
                       isCenter
                         ? "ring-1 ring-[#2E1B12]/10 shadow-[inset_0_2px_10px_rgba(46,27,18,0.06)]"
                         : ""
@@ -529,7 +696,8 @@ export default function MenuSection() {
                     <img
                       src={item.image}
                       alt={item.name}
-                      className="w-full h-full object-cover mix-blend-multiply"
+                      draggable={false}
+                      className="w-full h-full object-cover mix-blend-multiply pointer-events-none"
                     />
                   </div>
 
@@ -539,7 +707,11 @@ export default function MenuSection() {
                   <p className="mt-1 text-xs text-center opacity-75">{item.note}</p>
                 </div>
 
-                <div className="h-2" aria-hidden="true" />
+                <div className="flex justify-center">
+                  <span className="text-[10px] tracking-[0.12em] uppercase opacity-65">
+                    {isCheesecake ? "Cream Cheese • Digestive Base" : "Mascarpone • Eggless Sponge"}
+                  </span>
+                </div>
               </div>
             </div>
           );
