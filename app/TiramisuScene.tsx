@@ -13,8 +13,42 @@ interface Particle {
   el?: SVGCircleElement;
 }
 
-export default function TiramisuScene({ active }: { active: boolean }) {
+const STEPS = [
+  { end: 1.8, caption: "Setting down the ceramic plate & roasted coffee beans" },
+  { end: 4.1, caption: "Placing the bottom ladyfinger layer & pouring espresso" },
+  { end: 6.2, caption: "Spreading the first velvety mascarpone cream layer" },
+  { end: 8.3, caption: "Adding the middle sponge layer & soaking with espresso" },
+  { end: 10.6, caption: "Smoothing the lush top mascarpone layer" },
+  { end: 13.2, caption: "Dusting fine dark cocoa powder & plate crumbs" },
+  { end: 15.6, caption: "Finishing with fresh mint leaves & hazelnut" },
+];
+
+export interface TiramisuSceneProps {
+  active?: boolean;
+  paused?: boolean;
+  loop?: boolean;
+  replayKey?: number;
+  onStepChange?: (caption: string, finished: boolean, stepIdx: number) => void;
+}
+
+export default function TiramisuScene({
+  active = true,
+  paused = false,
+  loop = false,
+  replayKey = 0,
+  onStepChange,
+}: TiramisuSceneProps) {
   const svgRef = useRef<SVGSVGElement | null>(null);
+  const pausedRef = useRef(paused);
+  const onStepChangeRef = useRef(onStepChange);
+
+  useEffect(() => {
+    pausedRef.current = paused;
+  }, [paused]);
+
+  useEffect(() => {
+    onStepChangeRef.current = onStepChange;
+  }, [onStepChange]);
 
   useEffect(() => {
     if (!active || !svgRef.current) return;
@@ -252,27 +286,76 @@ export default function TiramisuScene({ active }: { active: boolean }) {
     };
 
     let currentTime = 0;
+    let holdElapsed = 0;
     let lastTs: number | null = null;
     let rafId = 0;
+    let lastCaption = "";
+    let lastFinished = false;
+    let lastStepIdx = -1;
+
+    const notifyStep = (t: number) => {
+      const finished = t >= TOTAL_DURATION;
+      let caption = "Ready to serve";
+      let stepIdx = STEPS.length - 1;
+      if (!finished) {
+        for (let i = 0; i < STEPS.length; i++) {
+          if (t < STEPS[i].end || i === STEPS.length - 1) {
+            caption = STEPS[i].caption;
+            stepIdx = i;
+            break;
+          }
+        }
+      }
+      if (caption !== lastCaption || finished !== lastFinished || stepIdx !== lastStepIdx) {
+        lastCaption = caption;
+        lastFinished = finished;
+        lastStepIdx = stepIdx;
+        onStepChangeRef.current?.(caption, finished, stepIdx);
+      }
+    };
+
+    const prefersReduced =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (prefersReduced) {
+      renderAt(TOTAL_DURATION);
+      notifyStep(TOTAL_DURATION);
+      return;
+    }
 
     renderAt(0);
+    notifyStep(0);
 
     const tick = (ts: number) => {
       if (lastTs === null) lastTs = ts;
-      const dt = (ts - lastTs) / 1000;
+      const dt = Math.min(0.1, (ts - lastTs) / 1000);
       lastTs = ts;
 
-      currentTime = Math.min(TOTAL_DURATION, currentTime + dt);
-      renderAt(currentTime);
+      if (!pausedRef.current) {
+        if (currentTime < TOTAL_DURATION) {
+          currentTime = Math.min(TOTAL_DURATION, currentTime + dt * 0.65);
+          renderAt(currentTime);
+          notifyStep(currentTime);
+        } else if (loop) {
+          holdElapsed += dt;
+          if (holdElapsed >= 3.0) {
+            holdElapsed = 0;
+            currentTime = 0;
+            renderAt(0);
+            notifyStep(0);
+          }
+        }
+      }
 
-      if (currentTime < TOTAL_DURATION) {
+      if (currentTime < TOTAL_DURATION || loop) {
         rafId = requestAnimationFrame(tick);
       }
     };
 
     rafId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(rafId);
-  }, [active]);
+  }, [active, loop, replayKey]);
 
   return (
     <svg
