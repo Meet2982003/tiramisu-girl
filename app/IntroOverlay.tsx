@@ -8,67 +8,73 @@ const WORD = "Tiramisu";
 export default function IntroOverlay() {
   const overlayRef = useRef<HTMLDivElement | null>(null);
   const wordRef = useRef<HTMLDivElement | null>(null);
-  const [visibleCount, setVisibleCount] = useState(WORD.length);
+  const charRefs = useRef<(HTMLSpanElement | null)[]>([]);
   const [done, setDone] = useState(false);
 
   useEffect(() => {
+    // Always start at the top of the page on refresh
+    if ("scrollRestoration" in window.history) {
+      window.history.scrollRestoration = "manual";
+    }
+    window.scrollTo(0, 0);
+
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       setDone(true);
       window.dispatchEvent(new Event("tiramisu:intro-done"));
       return;
     }
 
-    const timers: ReturnType<typeof setTimeout>[] = [];
-    const initialDelay = 650;
-    const stepDelay = 165;
-
-    // Disappear character by character from the end until only "T" remains
-    for (let i = 1; i < WORD.length; i++) {
-      const remaining = WORD.length - i;
-      timers.push(
-        setTimeout(() => {
-          setVisibleCount(remaining);
-        }, initialDelay + (i - 1) * stepDelay)
-      );
-    }
-
     const ctx = gsap.context(() => {
-      const tl = gsap.timeline({ delay: initialDelay / 1000 });
+      const tl = gsap.timeline({ delay: 0.65 });
 
-      // Dissolve slowly, easing out gently at the end
-      tl.to(overlayRef.current, {
+      // Collapse trailing characters ("u" -> "i") smoothly using GSAP (no React state re-renders)
+      const trailingChars = charRefs.current.slice(1).reverse().filter(Boolean);
+      tl.to(trailingChars, {
         opacity: 0,
-        duration: 3.2,
-        ease: "power2.out",
-        onComplete: () => {
-          setDone(true);
+        y: 10,
+        width: 0,
+        duration: 0.24,
+        stagger: 0.14,
+        ease: "power2.inOut",
+      });
+
+      // Start dissolving the brown screen slowly while characters disappear
+      tl.to(
+        overlayRef.current,
+        {
+          opacity: 0,
+          duration: 3.1,
+          ease: "power2.out",
+          onComplete: () => {
+            setDone(true);
+          },
         },
-      })
-        // Reveal Hero & start TiramisuScene gently as the screen clears
-        .call(
-          () => {
-            window.dispatchEvent(new Event("tiramisu:intro-done"));
-          },
-          [],
-          1.05
-        )
-        // Slowly fade out the final "T" at the end
-        .to(
-          wordRef.current,
-          {
-            opacity: 0,
-            y: 10,
-            duration: 1.15,
-            ease: "power2.out",
-          },
-          1.75
-        );
+        0.15
+      );
+
+      // Reveal Hero & start TiramisuScene gently as the screen clears
+      tl.call(
+        () => {
+          window.dispatchEvent(new Event("tiramisu:intro-done"));
+        },
+        [],
+        1.15
+      );
+
+      // Slowly fade out the final "T" at the end
+      tl.to(
+        wordRef.current,
+        {
+          opacity: 0,
+          y: 10,
+          duration: 1.1,
+          ease: "power2.out",
+        },
+        1.8
+      );
     });
 
-    return () => {
-      timers.forEach(clearTimeout);
-      ctx.revert();
-    };
+    return () => ctx.revert();
   }, []);
 
   if (done) return null;
@@ -97,22 +103,17 @@ export default function IntroOverlay() {
           fontSize: "clamp(3.25rem, 11.5vw, 13rem)",
         }}
       >
-        {WORD.split("").map((char, idx) => {
-          const isVisible = idx < visibleCount;
-          return (
-            <span
-              key={idx}
-              className="inline-block overflow-hidden transition-all duration-200 ease-out"
-              style={{
-                opacity: isVisible ? 1 : 0,
-                maxWidth: isVisible ? "1.15em" : "0px",
-                transform: isVisible ? "translateY(0)" : "translateY(10px)",
-              }}
-            >
-              {char}
-            </span>
-          );
-        })}
+        {WORD.split("").map((char, idx) => (
+          <span
+            key={idx}
+            ref={(el) => {
+              charRefs.current[idx] = el;
+            }}
+            className="inline-block overflow-hidden will-change-[transform,opacity]"
+          >
+            {char}
+          </span>
+        ))}
       </div>
     </div>
   );
