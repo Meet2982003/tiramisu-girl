@@ -1,0 +1,3340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Product Modal Creation Animation v2 — Exploded Drop & Spread Demo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --cream: #faf3e8;
+      --espresso: #2e1b12;
+      --cocoa: #8c3b1a;
+      --accent: #8c3b1a;
+      --panel-bg: #ead7c0;
+      --font-serif: "Fraunces", Georgia, "Times New Roman", serif;
+      --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+      background: var(--cream);
+      color: var(--espresso);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, a {
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    /* Background mini menu showcase */
+    .page-shell {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 36px 24px 64px;
+    }
+
+    .page-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    .eyebrow {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--cocoa);
+      margin-bottom: 6px;
+    }
+
+    .page-header h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.8rem, 3.2vw, 2.5rem);
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+
+    .page-header p {
+      margin-top: 6px;
+      font-size: 0.94rem;
+      color: rgba(46, 27, 18, 0.72);
+      max-width: 600px;
+    }
+
+    .filter-tabs {
+      display: inline-flex;
+      gap: 6px;
+      padding: 5px;
+      border-radius: 999px;
+      background: rgba(46, 27, 18, 0.06);
+      border: 1px solid rgba(46, 27, 18, 0.1);
+    }
+
+    .filter-tab {
+      border: none;
+      background: transparent;
+      color: rgba(46, 27, 18, 0.72);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 16px;
+      border-radius: 999px;
+      transition: all 0.25s ease;
+    }
+
+    .filter-tab.active {
+      background: var(--espresso);
+      color: var(--cream);
+      box-shadow: 0 4px 12px rgba(46, 27, 18, 0.18);
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 18px;
+    }
+
+    .menu-card {
+      position: relative;
+      border-radius: 20px;
+      border: 1.5px solid rgba(46, 27, 18, 0.14);
+      padding: 16px;
+      text-align: left;
+      background: #efe3d2;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.28s ease,
+        border-color 0.28s ease;
+    }
+
+    .menu-card.cheesecake {
+      border-radius: 26px;
+    }
+
+    .menu-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 18px 40px rgba(46, 27, 18, 0.14);
+      border-color: var(--card-accent, var(--cocoa));
+    }
+
+    .menu-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: rgba(46, 27, 18, 0.65);
+      margin-bottom: 12px;
+    }
+
+    .menu-card-img-wrap {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 14px;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 12px;
+    }
+
+    .menu-card-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      mix-blend-mode: multiply;
+    }
+
+    .menu-card h3 {
+      font-family: var(--font-serif);
+      font-size: 1.12rem;
+      font-weight: 600;
+      color: var(--espresso);
+      letter-spacing: -0.01em;
+    }
+
+    .menu-card p {
+      margin-top: 3px;
+      font-size: 12px;
+      color: rgba(46, 27, 18, 0.7);
+    }
+
+    .menu-card-cta {
+      margin-top: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--card-accent, var(--cocoa));
+    }
+
+    /* Modal Backdrop */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 16px 18px;
+      background: rgba(46, 27, 18, 0.5);
+      backdrop-filter: blur(7px);
+      -webkit-backdrop-filter: blur(7px);
+      overflow-y: auto;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.32s ease;
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* Top floating flavour switcher bar */
+    .demo-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      max-width: 960px;
+      width: 100%;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(250, 243, 232, 0.96);
+      border: 1px solid rgba(46, 27, 18, 0.14);
+      box-shadow: 0 12px 34px rgba(24, 12, 6, 0.22);
+      transform: translateY(-6px);
+      transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .modal-backdrop.open .demo-toolbar {
+      transform: translateY(0);
+    }
+
+    .toolbar-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .toolbar-sep {
+      width: 1px;
+      height: 18px;
+      background: rgba(46, 27, 18, 0.16);
+      margin: 0 2px;
+    }
+
+    .cat-pill {
+      border: 1px solid rgba(46, 27, 18, 0.16);
+      background: transparent;
+      color: rgba(46, 27, 18, 0.72);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 5px 11px;
+      border-radius: 999px;
+      transition: all 0.2s ease;
+    }
+
+    .cat-pill.active {
+      background: var(--espresso);
+      border-color: var(--espresso);
+      color: var(--cream);
+    }
+
+    .flavour-dot-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid rgba(46, 27, 18, 0.14);
+      background: rgba(255, 255, 255, 0.55);
+      color: var(--espresso);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 10px 4px 6px;
+      border-radius: 999px;
+      transition: all 0.2s ease;
+    }
+
+    .flavour-dot-btn:hover {
+      background: #fff;
+      transform: translateY(-1px);
+    }
+
+    .flavour-dot-btn.active {
+      background: #fff;
+      border-color: var(--btn-accent, var(--cocoa));
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--btn-accent, var(--cocoa)) 24%, transparent);
+    }
+
+    .swatch {
+      width: 11px;
+      height: 11px;
+      border-radius: 999px;
+      display: inline-block;
+      border: 1px solid rgba(46, 27, 18, 0.25);
+    }
+
+    /* Main Split Product Modal */
+    .modal-card {
+      position: relative;
+      width: 100%;
+      max-width: 960px;
+      border-radius: 26px;
+      background: var(--cream);
+      border: 1px solid rgba(46, 27, 18, 0.15);
+      box-shadow: 0 32px 80px rgba(24, 12, 6, 0.36);
+      display: grid;
+      grid-template-columns: minmax(0, 5.5fr) minmax(0, 6.5fr);
+      overflow: hidden;
+      transform: scale(0.92) translateY(16px);
+      opacity: 0;
+      transition: transform 0.48s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.32s ease;
+    }
+
+    .modal-backdrop.open .modal-card {
+      transform: scale(1) translateY(0);
+      opacity: 1;
+    }
+
+    .close-btn {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      z-index: 20;
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      border: 1px solid rgba(46, 27, 18, 0.2);
+      background: var(--cream);
+      color: var(--espresso);
+      font-size: 20px;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .close-btn:hover {
+      background: var(--espresso);
+      color: var(--cream);
+    }
+
+    /* Left Panel: Animated Dessert Stage */
+    .modal-left {
+      position: relative;
+      padding: 18px 18px 20px;
+      background-color: var(--panel-bg);
+      border-right: 1px solid rgba(46, 27, 18, 0.1);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      transition: background-color 0.45s ease;
+      overflow: hidden;
+    }
+
+    .stage-top-controls {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+      z-index: 5;
+    }
+
+    .mini-control-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      background: rgba(250, 243, 232, 0.78);
+      border: 1px solid rgba(46, 27, 18, 0.14);
+      padding: 3px;
+      border-radius: 999px;
+      backdrop-filter: blur(4px);
+    }
+
+    .mini-btn {
+      border: none;
+      background: transparent;
+      color: rgba(46, 27, 18, 0.76);
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .mini-btn:hover {
+      color: var(--espresso);
+      background: rgba(255, 255, 255, 0.7);
+    }
+
+    .mini-btn.active {
+      background: var(--espresso);
+      color: var(--cream);
+    }
+
+    .mini-btn.explode-btn.active {
+      background: var(--accent);
+      color: var(--cream);
+    }
+
+    /* Tool badge chip right under controls showing authentic finish method */
+    .finish-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: rgba(250, 243, 232, 0.8);
+      border: 1px solid color-mix(in srgb, var(--accent) 26%, transparent);
+      padding: 3px 10px;
+      border-radius: 999px;
+      transition: color 0.3s ease, border-color 0.3s ease;
+    }
+
+    /* SVG stage wrapper */
+    .stage-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 400px;
+      aspect-ratio: 1 / 0.96;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .stage-wrap svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      user-select: none;
+      overflow: visible;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    /* Photo comparison layer */
+    .photo-compare {
+      position: absolute;
+      inset: 14%;
+      border-radius: 20px;
+      overflow: hidden;
+      opacity: 0;
+      transform: scale(0.94);
+      pointer-events: none;
+      transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 18px 40px rgba(46, 27, 18, 0.14);
+      background: rgba(250, 243, 232, 0.92);
+    }
+
+    .photo-compare img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      mix-blend-mode: multiply;
+    }
+
+    .stage-wrap.show-photo svg {
+      opacity: 0;
+      transform: scale(0.95);
+      pointer-events: none;
+    }
+
+    .stage-wrap.show-photo .photo-compare {
+      opacity: 1;
+      transform: scale(1);
+      pointer-events: auto;
+    }
+
+    /* Callout labels styled crisply */
+    .callouts-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    .callouts-layer.hidden {
+      opacity: 0;
+    }
+
+    .callout-pill {
+      position: absolute;
+      background: rgba(250, 243, 232, 0.95);
+      border: 1px solid rgba(46, 27, 18, 0.16);
+      box-shadow: 0 6px 18px rgba(46, 27, 18, 0.11);
+      border-radius: 10px;
+      padding: 6px 9px;
+      max-width: 122px;
+      opacity: 0;
+      transform: translateY(6px) scale(0.94);
+      transition: opacity 0.4s ease, transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), top 0.45s cubic-bezier(0.22, 1, 0.36, 1), bottom 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      backdrop-filter: blur(4px);
+    }
+
+    .callout-pill.visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .callout-pill strong {
+      display: block;
+      font-family: var(--font-serif);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--espresso);
+      line-height: 1.15;
+    }
+
+    .callout-pill span {
+      display: block;
+      margin-top: 1px;
+      font-size: 9.5px;
+      color: rgba(46, 27, 18, 0.68);
+      line-height: 1.2;
+    }
+
+    .callout-top { top: 15%; right: 2px; }
+    .callout-mid { top: 46%; left: 2px; }
+    .callout-bot { bottom: 20%; right: 2px; }
+
+    /* When exploded, spread callouts out vertically to track separated layers */
+    .stage-wrap.is-exploded .callout-top { top: 7%; }
+    .stage-wrap.is-exploded .callout-mid { top: 43%; }
+    .stage-wrap.is-exploded .callout-bot { bottom: 13%; }
+
+    .callout-top::before, .callout-bot::before {
+      content: "";
+      position: absolute;
+      width: 18px;
+      height: 1.4px;
+      background: rgba(46, 27, 18, 0.72);
+      left: -18px;
+      top: 50%;
+    }
+    .callout-top::after, .callout-bot::after {
+      content: "";
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 1.5px solid var(--cream);
+      left: -22px;
+      top: calc(50% - 3px);
+    }
+    .callout-mid::before {
+      content: "";
+      position: absolute;
+      width: 18px;
+      height: 1.4px;
+      background: rgba(46, 27, 18, 0.72);
+      right: -18px;
+      top: 50%;
+    }
+    .callout-mid::after {
+      content: "";
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 1.5px solid var(--cream);
+      right: -22px;
+      top: calc(50% - 3px);
+    }
+
+    /* Caption + Progress Bar */
+    .stage-status {
+      width: 100%;
+      max-width: 350px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .step-caption {
+      min-height: 18px;
+      font-size: 11.5px;
+      font-weight: 500;
+      color: rgba(46, 27, 18, 0.82);
+      text-align: center;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(46, 27, 18, 0.12);
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: var(--accent);
+      transition: background-color 0.35s ease;
+    }
+
+    .step-dots {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .step-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      border: none;
+      background: rgba(46, 27, 18, 0.2);
+      transition: all 0.25s ease;
+    }
+
+    .step-dot.done {
+      background: color-mix(in srgb, var(--accent) 55%, transparent);
+    }
+
+    .step-dot.active {
+      width: 20px;
+      background: var(--accent);
+    }
+
+    .veg-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--cream);
+      border: 1px solid color-mix(in srgb, var(--accent) 26%, transparent);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--espresso);
+      box-shadow: 0 2px 8px rgba(46, 27, 18, 0.06);
+    }
+
+    .veg-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.25); opacity: 0.72; }
+    }
+
+    /* Right Panel: Product Info */
+    .modal-right {
+      padding: 32px 34px 30px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 17px;
+    }
+
+    .meta-line {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--accent);
+      transition: color 0.35s ease;
+    }
+
+    .modal-title {
+      margin-top: 4px;
+      font-family: var(--font-serif);
+      font-size: clamp(1.9rem, 3vw, 2.35rem);
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1.08;
+      color: var(--espresso);
+    }
+
+    .modal-desc {
+      margin-top: 8px;
+      font-size: 14px;
+      line-height: 1.55;
+      color: rgba(46, 27, 18, 0.78);
+    }
+
+    .highlight-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .highlight-pill {
+      padding: 6px 13px;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--accent) 11%, transparent);
+      border: 1px solid color-mix(in srgb, var(--accent) 26%, transparent);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      transition: color 0.35s ease, background 0.35s ease, border-color 0.35s ease;
+    }
+
+    .ingredients-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .ingredients-text {
+      font-size: 14px;
+      line-height: 1.58;
+      color: rgba(46, 27, 18, 0.85);
+    }
+
+    .build-layers-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .layer-chip {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(46, 27, 18, 0.14);
+      background: rgba(46, 27, 18, 0.03);
+      color: rgba(46, 27, 18, 0.6);
+      transition: all 0.28s ease;
+    }
+
+    .layer-chip.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--cream);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 10px color-mix(in srgb, var(--accent) 28%, transparent);
+    }
+
+    .layer-chip.done {
+      border-color: color-mix(in srgb, var(--accent) 34%, transparent);
+      color: var(--espresso);
+      background: color-mix(in srgb, var(--accent) 8%, transparent);
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px 16px;
+      border-radius: 16px;
+      background: rgba(46, 27, 18, 0.04);
+      border: 1px solid rgba(46, 27, 18, 0.1);
+      padding: 16px;
+    }
+
+    .info-grid span {
+      display: block;
+      font-size: 11px;
+      color: rgba(46, 27, 18, 0.58);
+      margin-bottom: 2px;
+    }
+
+    .info-grid strong {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--espresso);
+    }
+
+    .modal-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      padding-top: 2px;
+    }
+
+    .order-cta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 24px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: var(--cream);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 600;
+      border: none;
+      transition: transform 0.2s ease, opacity 0.2s ease, background-color 0.35s ease;
+    }
+
+    .order-cta:hover {
+      opacity: 0.92;
+      transform: translateY(-1px);
+    }
+
+    .footer-note {
+      font-size: 12px;
+      color: rgba(46, 27, 18, 0.62);
+    }
+
+    .stagger-in {
+      animation: staggerUp 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes staggerUp {
+      from { opacity: 0; transform: translateX(12px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    @media (max-width: 840px) {
+      .modal-card { grid-template-columns: 1fr; }
+      .modal-left {
+        border-right: none;
+        border-bottom: 1px solid rgba(46, 27, 18, 0.1);
+        padding: 16px 14px 18px;
+      }
+      .modal-right { padding: 24px 20px; }
+      .callout-top::before, .callout-top::after,
+      .callout-mid::before, .callout-mid::after,
+      .callout-bot::before, .callout-bot::after { display: none; }
+      .toolbar-sep { display: none; }
+      .demo-toolbar { border-radius: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-shell">
+    <header class="page-header">
+      <div>
+        <div class="eyebrow">Demo v4 &bull; Realistic Craft &mdash; Two Completely Different Kitchen Processes</div>
+        <h1>The menu</h1>
+        <p>
+          Same square dessert shape, two genuinely different real-world preparations:
+          <strong>Tiramisu</strong> is built on a warm ceramic plate with <em>individual dipped sponge fingers</em>,
+          <em>piped mascarpone pillows</em>, cross-layering &amp; airy finish.
+          <strong>Cheesecake</strong> is built on a chilled parchment board inside a <em>square acetate mold</em>:
+          loose biscuit crumb mound pressed flat with a tamper, thick whipped cream-cheese packed to the corners,
+          chill mist, <em>slow collar lift-off</em>, and <em>real glossy side drips</em>.
+        </p>
+      </div>
+      <div class="filter-tabs" role="tablist" aria-label="Filter category">
+        <button class="filter-tab active" data-filter="all">All (12)</button>
+        <button class="filter-tab" data-filter="tiramisu">Tiramisu (6)</button>
+        <button class="filter-tab" data-filter="cheesecake">Cheesecake (6)</button>
+      </div>
+    </header>
+    <section class="menu-grid" id="menu-grid"></section>
+  </main>
+
+  <div class="modal-backdrop open" id="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="demo-toolbar">
+      <div class="toolbar-group" id="cat-switcher">
+        <button class="cat-pill active" data-cat="tiramisu">Tiramisu</button>
+        <button class="cat-pill" data-cat="cheesecake">Cheesecake</button>
+      </div>
+      <div class="toolbar-sep"></div>
+      <div class="toolbar-group" id="flavour-switcher"></div>
+    </div>
+
+    <div class="modal-card">
+      <button type="button" class="close-btn" id="close-btn" aria-label="Close modal">×</button>
+
+      <!-- LEFT PANEL -->
+      <div class="modal-left" id="modal-left">
+        <div class="stage-top-controls">
+          <div class="mini-control-group">
+            <button type="button" class="mini-btn" id="btn-replay">↻ Replay</button>
+            <button type="button" class="mini-btn" id="btn-pause">⏸ Pause</button>
+            <button type="button" class="mini-btn explode-btn" id="btn-explode" title="Separate layers vertically">⇅ Explode</button>
+          </div>
+          <div class="mini-control-group">
+            <button type="button" class="mini-btn active" id="btn-speed">1× Fast</button>
+            <button type="button" class="mini-btn active" id="btn-callouts">Labels</button>
+            <button type="button" class="mini-btn" id="btn-photo">Photo</button>
+          </div>
+        </div>
+
+        <div class="finish-badge" id="finish-badge">Finish: Mesh sifter dusting</div>
+
+        <div class="stage-wrap" id="stage-wrap">
+          <svg id="dessert-svg" viewBox="0 -38 600 580" xmlns="http://www.w3.org/2000/svg" aria-label="Animated dessert assembly"></svg>
+
+          <div class="photo-compare">
+            <img id="modal-photo-img" src="/menu/classic.jpg" alt="" />
+          </div>
+
+          <div class="callouts-layer" id="callouts-layer">
+            <div class="callout-pill callout-top" id="callout-top">
+              <strong id="callout-top-title">Dark cocoa</strong>
+              <span id="callout-top-sub">Bittersweet finish</span>
+            </div>
+            <div class="callout-pill callout-mid" id="callout-mid">
+              <strong id="callout-mid-title">Mascarpone cream</strong>
+              <span id="callout-mid-sub">Whipped fresh daily</span>
+            </div>
+            <div class="callout-pill callout-bot" id="callout-bot">
+              <strong id="callout-bot-title">Espresso sponge</strong>
+              <span id="callout-bot-sub">Freshly brewed soak</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="stage-status">
+          <div class="step-caption" id="step-caption">Assembling layer by layer...</div>
+          <div class="progress-track" id="progress-track" title="Click to jump anywhere">
+            <div class="progress-fill" id="progress-fill"></div>
+          </div>
+          <div class="step-dots" id="step-dots"></div>
+        </div>
+
+        <div class="veg-pill">
+          <span class="veg-dot"></span>
+          <span>100% Eggless &bull; Pure Veg</span>
+        </div>
+      </div>
+
+      <!-- RIGHT PANEL -->
+      <div class="modal-right" id="modal-right">
+        <div>
+          <p class="meta-line" id="modal-meta">₹120 • 130 g</p>
+          <h2 class="modal-title" id="modal-title">Classic Tiramisu</h2>
+          <p class="modal-desc" id="modal-desc"></p>
+        </div>
+
+        <div class="highlight-pills">
+          <span class="highlight-pill">No Added Extra Sugar</span>
+          <span class="highlight-pill">All-Natural &amp; Homemade</span>
+          <span class="highlight-pill">Eggless &amp; Pure Veg</span>
+        </div>
+
+        <div>
+          <p class="ingredients-label">Ingredients &bull; Build Steps</p>
+          <p class="ingredients-text" id="modal-ingredients"></p>
+          <div class="build-layers-strip" id="build-layers-strip"></div>
+        </div>
+
+        <div class="info-grid">
+          <div>
+            <span>Approx. Calories</span>
+            <strong id="modal-calories">~260 kcal / box</strong>
+          </div>
+          <div>
+            <span>Weight</span>
+            <strong id="modal-weight">130 g (Square Box)</strong>
+          </div>
+          <div>
+            <span>Sweetness</span>
+            <strong>No extra added sugar</strong>
+          </div>
+          <div>
+            <span>Base</span>
+            <strong id="modal-base">Eggless espresso sponge</strong>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <a class="order-cta" id="order-cta" href="#" target="_blank" rel="noopener noreferrer">
+            Order Classic Tiramisu
+          </a>
+          <span class="footer-note">Cheesecakes use a digestive biscuit base</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const PRODUCTS = [
+      // === TIRAMISU (6) ===
+      {
+        id: "classic-tiramisu",
+        category: "tiramisu",
+        flavour: "classic",
+        shortLabel: "Classic",
+        name: "Classic Tiramisu",
+        meta: "₹120 • 130 g",
+        note: "Dark cocoa & mascarpone",
+        image: "/menu/classic.jpg",
+        accent: "#8C3B1A",
+        activeBg: "#EAD7C0",
+        description: "Velvety homemade whipped mascarpone layered over freshly brewed espresso sponge, finished with bittersweet dark cocoa.",
+        ingredients: "Homemade whipped mascarpone cream, freshly brewed espresso, eggless sponge base, and unsweetened dark cocoa powder. Prepared fresh with no extra added sugar.",
+        calories: "~260 kcal / box",
+        weight: "130 g (Square Box)",
+        base: "Eggless espresso sponge",
+        toolType: "sifter", // Dry cocoa powder — sifter is authentic!
+        finishBadge: "Finish: Cocoa puff dust",
+        theme: {
+          halo1: "#e6be8a", halo2: "#dfaf74", shadow1: "#c77839", shadow2: "#3a2319",
+          spongeTop: "#e7b272", spongeL1: "#e2a866", spongeL2: "#cc8643", spongeL3: "#8b4b23",
+          spongeR1: "#d5914e", spongeR2: "#b56c33", spongeR3: "#763b1a", spongeLine: "#c88542",
+          soak: "#4a2415", soakHi: "#7c4228", soakTop: "#5c2b16",
+          creamTop: "#fffaf0", creamL1: "#fffcf5", creamL2: "#fdf4e3", creamL3: "#f3e1c3",
+          creamR1: "#f7ead2", creamR2: "#eed8b7", creamR3: "#e2c59f",
+          topMode: "powder", top1: "#a24822", top2: "#823415", top3: "#5d220c", topHi: "#b85a2c",
+          crumb: "#5e240e", crumb2: "#7d3618", particle1: "#63250e", particle2: "#8c3b1a",
+          sideProp: "beans", garnish: "classic",
+        },
+        callouts: {
+          top: ["Dark cocoa", "Bittersweet cocoa cloud"],
+          mid: ["Mascarpone cream", "Whipped fresh daily"],
+          bot: ["Espresso sponge", "Radial brewed soak"],
+        },
+        layerChips: ["Plate", "Sponge drop", "Espresso bloom", "Mascarpone", "Cocoa cloud", "Garnish"],
+      },
+      {
+        id: "chocolate-tiramisu",
+        category: "tiramisu",
+        flavour: "chocolate",
+        shortLabel: "Chocolate",
+        name: "Chocolate Tiramisu",
+        meta: "Square box",
+        note: "Dark ganache & cocoa cream",
+        image: "/menu/chocolate.jpg",
+        accent: "#4A2B1D",
+        activeBg: "#E5D2C1",
+        description: "Rich dark chocolate ganache and handmade chocolate curls over silky cocoa mascarpone and espresso-soaked sponge.",
+        ingredients: "Pure dark chocolate ganache, homemade mascarpone cream, freshly brewed espresso, eggless cocoa sponge, and dark chocolate curls. No extra added sugar.",
+        calories: "~295 kcal / box",
+        weight: "130 g (Square Box)",
+        base: "Eggless cocoa sponge",
+        toolType: "pitcher", // Pouring warm liquid ganache
+        finishBadge: "Finish: Ganache pitcher pour",
+        theme: {
+          halo1: "#cfa889", halo2: "#b98d6b", shadow1: "#6d3f28", shadow2: "#28150d",
+          spongeTop: "#7d5139", spongeL1: "#6c432d", spongeL2: "#543220", spongeL3: "#3a2013",
+          spongeR1: "#5e3824", spongeR2: "#472919", spongeR3: "#2e190e", spongeLine: "#3b2012",
+          soak: "#2c140a", soakHi: "#562c1a", soakTop: "#36180c",
+          creamTop: "#ead2be", creamL1: "#f0d9c6", creamL2: "#e1c3a8", creamL3: "#cda684",
+          creamR1: "#dbba9d", creamR2: "#c8a180", creamR3: "#b28765",
+          topMode: "ganache", top1: "#5a3220", top2: "#3c1e12", top3: "#241008", topHi: "#8b563b",
+          crumb: "#3f1e10", crumb2: "#6b371e", particle1: "#3c1d0f", particle2: "#5f311c",
+          sideProp: "chocoBits", garnish: "chocolate",
+        },
+        callouts: {
+          top: ["Dark ganache", "Glossy poured glaze"],
+          mid: ["Cocoa mascarpone", "Whipped velvety layer"],
+          bot: ["Cocoa sponge", "Espresso soaked base"],
+        },
+        layerChips: ["Plate", "Cocoa sponge", "Espresso bloom", "Cocoa cream", "Ganache pour", "Choco curls"],
+      },
+      {
+        id: "oreo-tiramisu",
+        category: "tiramisu",
+        flavour: "oreo",
+        shortLabel: "Oreo",
+        name: "Oreo Tiramisu",
+        meta: "Square box",
+        note: "Crushed cocoa biscuits",
+        image: "/menu/oreo.jpg",
+        accent: "#3A3432",
+        activeBg: "#E4DFD9",
+        description: "Light cookies-and-cream mascarpone folded with crushed dark cocoa biscuits over espresso-kissed sponge and topped with a whole cookie.",
+        ingredients: "Homemade whipped mascarpone cream, crushed dark cocoa biscuits, vanilla bean essence, and eggless cocoa sponge. All-natural, 100% eggless, and no extra added sugar.",
+        calories: "~285 kcal / box",
+        weight: "130 g (Square Box)",
+        base: "Eggless cocoa sponge",
+        toolType: "scoop", // Chunky tumbling cookie crumble scatter
+        finishBadge: "Finish: Cookie crumble toss",
+        theme: {
+          halo1: "#cdc6bf", halo2: "#b9afa6", shadow1: "#6b615b", shadow2: "#221d1b",
+          spongeTop: "#5c4e48", spongeL1: "#51443f", spongeL2: "#3e332f", spongeL3: "#29211e",
+          spongeR1: "#473b36", spongeR2: "#342a26", spongeR3: "#211a17", spongeLine: "#29201d",
+          soak: "#261c18", soakHi: "#4c3c35", soakTop: "#2f231e",
+          creamTop: "#fdfbf7", creamL1: "#ffffff", creamL2: "#f5f1ea", creamL3: "#e5ddd1",
+          creamR1: "#efe9df", creamR2: "#e1d8cb", creamR3: "#cec3b4",
+          speckles: true, speckleColor: "#2e2725",
+          topMode: "crumble", top1: "#4a423e", top2: "#332c29", top3: "#1d1816", topHi: "#6e6460",
+          crumb: "#2b2523", crumb2: "#4d4440", particle1: "#25201e", particle2: "#4f4642",
+          sideProp: "oreoBits", garnish: "oreo",
+        },
+        callouts: {
+          top: ["Crushed Oreo", "Chunky biscuit scatter"],
+          mid: ["Cookies & cream", "Oreo-folded mascarpone"],
+          bot: ["Cocoa sponge", "Espresso kissed base"],
+        },
+        layerChips: ["Plate", "Cocoa sponge", "Espresso bloom", "Oreo cream", "Cookie tumble", "Whole Oreo"],
+      },
+      {
+        id: "strawberry-tiramisu",
+        category: "tiramisu",
+        flavour: "strawberry",
+        shortLabel: "Strawberry",
+        name: "Strawberry Tiramisu",
+        meta: "Square box",
+        note: "Berry & mascarpone",
+        image: "/menu/strawberry-tiramisu.jpg",
+        accent: "#A63A3B",
+        activeBg: "#F2DCD9",
+        description: "Slow-simmered homemade strawberry compote layered with velvety whipped mascarpone and light eggless sponge.",
+        ingredients: "Fresh strawberries, homemade whipped mascarpone cream, light eggless sponge, and natural berry reduction. No artificial syrup or extra added sugar.",
+        calories: "~245 kcal / box",
+        weight: "130 g (Square Box)",
+        base: "Eggless vanilla sponge",
+        toolType: "spreadSpoon", // ACTUAL SPREAD — wooden ladle/spoon glides & spreads compote!
+        finishBadge: "Finish: Berry compote spread",
+        theme: {
+          halo1: "#f0b7b6", halo2: "#e59999", shadow1: "#b85557", shadow2: "#4d1d1f",
+          spongeTop: "#f1cfa4", spongeL1: "#ecc290", spongeL2: "#d9a56e", spongeL3: "#b27a44",
+          spongeR1: "#dfb17c", spongeR2: "#c89259", spongeR3: "#9d6635", spongeLine: "#c48a52",
+          soak: "#b9333c", soakHi: "#e86369", soakTop: "#c93f47",
+          creamTop: "#fff8f6", creamL1: "#fffdfc", creamL2: "#fceee9", creamL3: "#f2d6d0",
+          creamR1: "#f8e2dc", creamR2: "#efc9c2", creamR3: "#e3b0a8",
+          swirlColor: "#d9575c",
+          topMode: "compote", top1: "#e04f52", top2: "#b9282e", top3: "#85181e", topHi: "#f99696",
+          seeds: true,
+          crumb: "#b53339", crumb2: "#dc6464", particle1: "#b9282e", particle2: "#e65c5c",
+          sideProp: "berriesRed", garnish: "strawberry",
+        },
+        callouts: {
+          top: ["Berry spread", "Hand-spread real compote"],
+          mid: ["Mascarpone cream", "Whipped fresh daily"],
+          bot: ["Vanilla sponge", "Natural berry soak"],
+        },
+        layerChips: ["Plate", "Vanilla sponge", "Berry bloom", "Mascarpone", "Spread compote", "Fresh berry"],
+      },
+      {
+        id: "blueberry-tiramisu",
+        category: "tiramisu",
+        flavour: "blueberry",
+        shortLabel: "Blueberry",
+        name: "Blueberry Tiramisu",
+        meta: "Square box",
+        note: "Wild blueberry swirl",
+        image: "/menu/blueberry-tiramisu.jpg",
+        accent: "#4E3F6B",
+        activeBg: "#E3DDEC",
+        description: "Glossy wild blueberry compote with whole berries layered over velvety homemade mascarpone cream and eggless sponge.",
+        ingredients: "Whole wild blueberries, homemade whipped mascarpone cream, freshly brewed coffee-kissed eggless sponge, and natural berry glaze. Prepared fresh with no extra added sugar.",
+        calories: "~255 kcal / box",
+        weight: "130 g (Square Box)",
+        base: "Eggless espresso sponge",
+        toolType: "spreadSpoon", // ACTUAL SPREAD — spoon glides & spreads glossy wild blueberry compote!
+        finishBadge: "Finish: Blueberry compote spread",
+        theme: {
+          halo1: "#c5b9df", halo2: "#ab9bcf", shadow1: "#68558f", shadow2: "#261c3d",
+          spongeTop: "#dfbd9b", spongeL1: "#d6ae88", spongeL2: "#bd8e66", spongeL3: "#8f613f",
+          spongeR1: "#c79a74", spongeR2: "#a87852", spongeR3: "#7c5132", spongeLine: "#a3744e",
+          soak: "#46316b", soakHi: "#7d64ad", soakTop: "#543b7d",
+          creamTop: "#fbf9ff", creamL1: "#ffffff", creamL2: "#f3eefb", creamL3: "#e2d7f0",
+          creamR1: "#ebe3f6", creamR2: "#d8cbec", creamR3: "#c4b2df",
+          swirlColor: "#6d55a0",
+          topMode: "compote", top1: "#7059a6", top2: "#4a3678", top3: "#2a1d4a", topHi: "#a893da",
+          blueberryChunks: true,
+          crumb: "#4c3876", crumb2: "#7964a8", particle1: "#4a3678", particle2: "#7e67b5",
+          sideProp: "berriesBlue", garnish: "blueberry",
+        },
+        callouts: {
+          top: ["Blueberry spread", "Smooth wild berry jam"],
+          mid: ["Mascarpone cream", "Swirled silky layer"],
+          bot: ["Espresso sponge", "Berry-kissed soak"],
+        },
+        layerChips: ["Plate", "Espresso sponge", "Berry bloom", "Mascarpone", "Spread jam", "Whole berries"],
+      },
+      {
+        id: "biscoff-tiramisu",
+        category: "tiramisu",
+        flavour: "biscoff",
+        shortLabel: "Biscoff",
+        name: "Biscoff Tiramisu",
+        meta: "Square box",
+        note: "Caramelised biscuit cream",
+        image: "/menu/biscoff.jpg",
+        accent: "#B0652E",
+        activeBg: "#EDD7BE",
+        description: "Warm spiced caramelised biscuit spread over whipped mascarpone, edged with crunchy biscuit crumble.",
+        ingredients: "Caramelised spiced biscuit spread, homemade whipped mascarpone, espresso-kissed eggless sponge, and crushed Biscoff biscuit crumble. No extra added sugar.",
+        calories: "~305 kcal / box",
+        weight: "130 g (Square Box)",
+        base: "Eggless espresso sponge",
+        toolType: "paletteKnife", // ACTUAL SPREAD — angled palette knife spreading thick silky Biscoff butter!
+        finishBadge: "Finish: Palette-knife spread",
+        theme: {
+          halo1: "#ebbf8f", halo2: "#dca46c", shadow1: "#b3672c", shadow2: "#45230b",
+          spongeTop: "#dfaa6b", spongeL1: "#d59855", spongeL2: "#b77432", spongeL3: "#7c4519",
+          spongeR1: "#c48441", spongeR2: "#9f6024", spongeR3: "#683712", spongeLine: "#a86628",
+          soak: "#693818", soakHi: "#a35e2e", soakTop: "#753f1b",
+          creamTop: "#fff6e9", creamL1: "#fff9ef", creamL2: "#f8e8cf", creamL3: "#ecd1ab",
+          creamR1: "#f1dcbe", creamR2: "#e4c499", creamR3: "#d3aa78",
+          swirlColor: "#c97a36",
+          topMode: "spread", top1: "#df9348", top2: "#b86826", top3: "#824313", topHi: "#f6c688",
+          crumb: "#9a4e18", crumb2: "#c87634", particle1: "#a6581e", particle2: "#d88a42",
+          sideProp: "biscoffBits", garnish: "biscoff",
+        },
+        callouts: {
+          top: ["Biscoff spread", "Silky spiced butter"],
+          mid: ["Spiced mascarpone", "Whipped cream layer"],
+          bot: ["Espresso sponge", "Coffee-kissed soak"],
+        },
+        layerChips: ["Plate", "Espresso sponge", "Espresso bloom", "Mascarpone", "Spread Biscoff", "Lotus biscuits"],
+      },
+
+      // === CHEESECAKE (6) ===
+      {
+        id: "classic-cheesecake",
+        category: "cheesecake",
+        flavour: "classic",
+        shortLabel: "Classic",
+        name: "Classic Cheesecake",
+        meta: "Square box",
+        note: "Cream cheese & vanilla",
+        image: "/menu/cheesecake.jpg",
+        accent: "#B8844A",
+        activeBg: "#F3E8D6",
+        description: "Velvety, chilled classic cream cheese layered over a wholesome digestive biscuit crust with a light cream swirl.",
+        ingredients: "Homemade cream cheese, fresh whipped cream, natural vanilla, and a toasted digestive biscuit base. 100% eggless, pure veg, and no extra added sugar.",
+        calories: "~255 kcal / box",
+        weight: "130 g (Square Box)",
+        base: "Digestive biscuit base",
+        toolType: "pipingBag", // Piping bag draws whipped cream swirl!
+        finishBadge: "Finish: Cream swirl piping",
+        theme: {
+          halo1: "#edd7b6", halo2: "#e1c295", shadow1: "#b8844a", shadow2: "#422b15",
+          crustTop: "#dfa962", crustL1: "#d59a4f", crustL2: "#b87c35", crustL3: "#8a561e",
+          crustR1: "#c58940", crustR2: "#a26a29", crustR3: "#734617",
+          creamTop: "#fffdf6", creamL1: "#ffffff", creamL2: "#fbf3e3", creamL3: "#eedfc4",
+          creamR1: "#f5e8d0", creamR2: "#e9d6b6", creamR3: "#d9c19c",
+          vanillaSpecks: true,
+          topMode: "vanillaSwirl", top1: "#fff8ea", top2: "#f3e3c6", top3: "#dfc59e", topHi: "#ffffff",
+          crumb: "#b07632", crumb2: "#cf9954", particle1: "#c99652", particle2: "#8f5c24",
+          sideProp: "vanillaBits", garnish: "vanillaSwirl",
+        },
+        callouts: {
+          top: ["Cream swirl", "Piped vanilla ribbon"],
+          mid: ["Cream cheese", "Velvety chilled body"],
+          bot: ["Digestive crust", "Golden biscuit base"],
+        },
+        layerChips: ["Collar & plate", "Crumb tamper", "Batter pour", "Collar lift", "Pipe swirl", "Rosette"],
+      },
+      {
+        id: "chocolate-cheesecake",
+        category: "cheesecake",
+        flavour: "chocolate",
+        shortLabel: "Chocolate",
+        name: "Chocolate Cheesecake",
+        meta: "Square box",
+        note: "Cream cheese & dark ganache",
+        image: "/menu/chocolate-cheesecake.jpg",
+        accent: "#5E3724",
+        activeBg: "#EDE0D4",
+        description: "Silky chocolate cream cheese finished with dark chocolate ganache and chocolate chunks on a digestive biscuit base.",
+        ingredients: "Homemade cream cheese, pure dark chocolate ganache, dark chocolate pieces, and a toasted digestive biscuit base. 100% eggless, pure veg, and no extra added sugar.",
+        calories: "~295 kcal / box",
+        weight: "130 g (Square Box)",
+        base: "Digestive biscuit base",
+        toolType: "pitcher",
+        finishBadge: "Finish: Ganache pitcher pour",
+        theme: {
+          halo1: "#d9b9a0", halo2: "#c29c7f", shadow1: "#754830", shadow2: "#2a160c",
+          crustTop: "#c99252", crustL1: "#ba8141", crustL2: "#98632b", crustL3: "#6b4118",
+          crustR1: "#a66f34", crustR2: "#825222", crustR3: "#593513",
+          creamTop: "#c9a082", creamL1: "#bf9373", creamL2: "#a47657", creamL3: "#82583d",
+          creamR1: "#a87a5b", creamR2: "#8d6145", creamR3: "#6d4831",
+          topMode: "ganache", top1: "#58301d", top2: "#391d10", top3: "#200e06", topHi: "#8f593c",
+          crumb: "#4a2514", crumb2: "#8c572b", particle1: "#3c1d0f", particle2: "#6b371d",
+          sideProp: "chocoBits", garnish: "chocolate",
+        },
+        callouts: {
+          top: ["Dark ganache", "Glossy poured glaze"],
+          mid: ["Choco cheesecake", "Silky cream cheese"],
+          bot: ["Digestive crust", "Toasted biscuit base"],
+        },
+        layerChips: ["Collar & plate", "Crumb tamper", "Batter pour", "Collar lift", "Ganache pour", "Choco chunks"],
+      },
+      {
+        id: "oreo-cheesecake",
+        category: "cheesecake",
+        flavour: "oreo",
+        shortLabel: "Oreo",
+        name: "Oreo Cheesecake",
+        meta: "Square box",
+        note: "Cream cheese & crushed oreo",
+        image: "/menu/oreo-cheesecake.jpg",
+        accent: "#4A4340",
+        activeBg: "#ECE8E3",
+        description: "Smooth cookies-and-cream cheesecake folded with crushed Oreo biscuits over a crisp digestive biscuit base.",
+        ingredients: "Homemade cream cheese, fresh whipped cream, crushed Oreo biscuits, and a toasted digestive biscuit base. 100% eggless, pure veg, and no extra added sugar.",
+        calories: "~290 kcal / box",
+        weight: "130 g (Square Box)",
+        base: "Digestive biscuit base",
+        toolType: "scoop",
+        finishBadge: "Finish: Cookie crumble toss",
+        theme: {
+          halo1: "#d5cfc9", halo2: "#beb6ae", shadow1: "#6d645e", shadow2: "#241f1d",
+          crustTop: "#9e7c5a", crustL1: "#8f6d4d", crustL2: "#705338", crustL3: "#4d3825",
+          crustR1: "#7d5e41", crustR2: "#5f452e", crustR3: "#3d2c1c",
+          creamTop: "#fdfbf7", creamL1: "#ffffff", creamL2: "#f3eee8", creamL3: "#e3dad0",
+          creamR1: "#ede6dd", creamR2: "#ded4c8", creamR3: "#cac0b3",
+          speckles: true, speckleColor: "#2d2624",
+          topMode: "crumble", top1: "#4c4441", top2: "#322b28", top3: "#1b1614", topHi: "#746a66",
+          crumb: "#2b2523", crumb2: "#544b46", particle1: "#25201e", particle2: "#5a504b",
+          sideProp: "oreoBits", garnish: "oreo",
+        },
+        callouts: {
+          top: ["Crushed Oreo", "Chunky biscuit scatter"],
+          mid: ["Oreo cream cheese", "Folded cookie specks"],
+          bot: ["Digestive crust", "Crisp golden base"],
+        },
+        layerChips: ["Collar & plate", "Crumb tamper", "Batter pour", "Collar lift", "Cookie tumble", "Oreo biscuit"],
+      },
+      {
+        id: "strawberry-cheesecake",
+        category: "cheesecake",
+        flavour: "strawberry",
+        shortLabel: "Strawberry",
+        name: "Strawberry Cheesecake",
+        meta: "Square box",
+        note: "Crushed strawberry & cream cheese",
+        image: "/menu/strawberry-cheesecake.jpg",
+        accent: "#B24849",
+        activeBg: "#F6E5E3",
+        description: "Slow-simmered homemade strawberry compote swirled into creamy cream cheese over a crisp digestive biscuit base.",
+        ingredients: "Homemade cream cheese, fresh strawberries, whipped cream, and a toasted digestive biscuit base. No artificial syrup or extra added sugar.",
+        calories: "~245 kcal / box",
+        weight: "130 g (Square Box)",
+        base: "Digestive biscuit base",
+        toolType: "spreadSpoon",
+        finishBadge: "Finish: Berry compote spread",
+        theme: {
+          halo1: "#f5c7c7", halo2: "#eaa5a5", shadow1: "#ba5c5e", shadow2: "#4d1e20",
+          crustTop: "#dfa962", crustL1: "#d59a4f", crustL2: "#b87c35", crustL3: "#8a561e",
+          crustR1: "#c58940", crustR2: "#a26a29", crustR3: "#734617",
+          creamTop: "#fff9f8", creamL1: "#ffffff", creamL2: "#fdeef0", creamL3: "#f4d7dc",
+          creamR1: "#f9e3e6", creamR2: "#f0cace", creamR3: "#e3b2b8",
+          swirlColor: "#df6065",
+          topMode: "compote", top1: "#e65257", top2: "#bf2a31", top3: "#8a181e", topHi: "#ff9b9b",
+          seeds: true,
+          crumb: "#b9333a", crumb2: "#d59850", particle1: "#bf2a31", particle2: "#e86464",
+          sideProp: "berriesRed", garnish: "strawberry",
+        },
+        callouts: {
+          top: ["Berry spread", "Hand-spread compote"],
+          mid: ["Cream cheese", "Swirled berry body"],
+          bot: ["Digestive crust", "Toasted biscuit base"],
+        },
+        layerChips: ["Collar & plate", "Crumb tamper", "Batter pour", "Collar lift", "Spread compote", "Fresh berry"],
+      },
+      {
+        id: "blueberry-cheesecake",
+        category: "cheesecake",
+        flavour: "blueberry",
+        shortLabel: "Blueberry",
+        name: "Blueberry Cheesecake",
+        meta: "Square box",
+        note: "Cream cheese & wild berries",
+        image: "/menu/blueberry-cheesecake.jpg",
+        accent: "#5D4B7D",
+        activeBg: "#EAE5F2",
+        description: "Rich homemade cream cheese topped with glossy wild blueberry compote over a crisp digestive biscuit base.",
+        ingredients: "Homemade cream cheese, fresh whipped cream, whole wild blueberry compote, and a golden digestive biscuit base. 100% eggless, pure veg, and no extra added sugar.",
+        calories: "~260 kcal / box",
+        weight: "130 g (Square Box)",
+        base: "Digestive biscuit base",
+        toolType: "spreadSpoon",
+        finishBadge: "Finish: Blueberry compote spread",
+        theme: {
+          halo1: "#d1c5e8", halo2: "#b6a6d6", shadow1: "#6f5b99", shadow2: "#281c42",
+          crustTop: "#dfa962", crustL1: "#d59a4f", crustL2: "#b87c35", crustL3: "#8a561e",
+          crustR1: "#c58940", crustR2: "#a26a29", crustR3: "#734617",
+          creamTop: "#fcfaff", creamL1: "#ffffff", creamL2: "#f3eefc", creamL3: "#e1d7f2",
+          creamR1: "#ebe3f8", creamR2: "#d8cbec", creamR3: "#c3b2e0",
+          swirlColor: "#7459aa",
+          topMode: "compote", top1: "#755daf", top2: "#4d387d", top3: "#2a1b4f", topHi: "#a992dc",
+          blueberryChunks: true,
+          crumb: "#4f3a7d", crumb2: "#cfa05b", particle1: "#4d387d", particle2: "#8169ba",
+          sideProp: "berriesBlue", garnish: "blueberry",
+        },
+        callouts: {
+          top: ["Blueberry spread", "Whole wild berries"],
+          mid: ["Cream cheese", "Velvety swirled body"],
+          bot: ["Digestive crust", "Golden biscuit base"],
+        },
+        layerChips: ["Collar & plate", "Crumb tamper", "Batter pour", "Collar lift", "Spread jam", "Whole berries"],
+      },
+      {
+        id: "biscoff-cheesecake",
+        category: "cheesecake",
+        flavour: "biscoff",
+        shortLabel: "Biscoff",
+        name: "Biscoff Cheesecake",
+        meta: "Square box",
+        note: "Cream cheese & spiced lotus",
+        image: "/menu/biscoff-cheesecake.jpg",
+        accent: "#BD7239",
+        activeBg: "#F3E3CF",
+        description: "Smooth cream cheese layered over a digestive biscuit base and topped with melted Lotus Biscoff spread and crumbs.",
+        ingredients: "Homemade cream cheese, fresh whipped cream, caramelised Lotus Biscoff spread, crushed Biscoff crumbs, and a digestive biscuit base. 100% eggless and no extra added sugar.",
+        calories: "~305 kcal / box",
+        weight: "130 g (Square Box)",
+        base: "Digestive biscuit base",
+        toolType: "paletteKnife",
+        finishBadge: "Finish: Palette-knife spread",
+        theme: {
+          halo1: "#f0cb9e", halo2: "#e1b078", shadow1: "#ba6f32", shadow2: "#4a250a",
+          crustTop: "#d99d56", crustL1: "#cb8c44", crustL2: "#ab6d2a", crustL3: "#7d4b18",
+          crustR1: "#b77935", crustR2: "#945c22", crustR3: "#673d14",
+          creamTop: "#fff8ec", creamL1: "#fffaf2", creamL2: "#f8ead4", creamL3: "#edd4b2",
+          creamR1: "#f2dec3", creamR2: "#e4c69e", creamR3: "#d4ad7d",
+          swirlColor: "#c97b38",
+          topMode: "spread", top1: "#e3984d", top2: "#bb6b27", top3: "#824212", topHi: "#f6c483",
+          crumb: "#9c5119", crumb2: "#cf7d38", particle1: "#a6581e", particle2: "#df9047",
+          sideProp: "biscoffBits", garnish: "biscoff",
+        },
+        callouts: {
+          top: ["Biscoff spread", "Melted spiced butter"],
+          mid: ["Cream cheese", "Smooth whipped body"],
+          bot: ["Digestive crust", "Golden biscuit base"],
+        },
+        layerChips: ["Collar & plate", "Crumb tamper", "Batter pour", "Collar lift", "Spread Biscoff", "Lotus biscuits"],
+      },
+    ];
+
+    const SVG_NS = "http://www.w3.org/2000/svg";
+    const BASE_DURATION = 5.8;
+
+    // Easing utilities
+    const clamp01 = (v) => Math.max(0, Math.min(1, v));
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
+    const easeInOutCubic = (t) => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    const easeOutBack = (t) => {
+      const c1 = 1.70158, c3 = c1 + 1;
+      return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+    };
+    const easeOutBounceSoft = (t) => {
+      if (t < 0.65) return easeInOutCubic(t / 0.65);
+      const b = (t - 0.65) / 0.35;
+      return 1 - Math.sin(b * Math.PI) * 0.06 * (1 - b);
+    };
+    const seg = (time, start, end) => clamp01((time - start) / (end - start));
+
+    // Apply vertical drop + subtle angle level-out + squash-and-stretch settle + explode offset
+    function applyDropTransform(el, p, extraY = 0, startY = -140, startRot = -5) {
+      if (!el) return;
+      const op = clamp01(p * 3.2);
+      const eased = easeOutCubic(p);
+      const dropY = lerp(startY, 0, eased);
+      const rot = lerp(startRot, 0, easeOutCubic(p));
+      // Tactile cushion squash right around p = 0.72..1.0
+      let sx = 1, sy = 1;
+      if (p > 0.62 && p < 1) {
+        const s = Math.sin(((p - 0.62) / 0.38) * Math.PI);
+        sx = 1 + s * 0.045;
+        sy = 1 - s * 0.055;
+      }
+      el.setAttribute("opacity", op.toFixed(3));
+      el.setAttribute(
+        "transform",
+        `translate(296, ${(300 + dropY + extraY).toFixed(1)}) rotate(${rot.toFixed(2)}) scale(${sx.toFixed(3)}, ${sy.toFixed(3)}) translate(-296, -300)`
+      );
+    }
+
+    // DOM refs
+    const svg = document.getElementById("dessert-svg");
+    const menuGrid = document.getElementById("menu-grid");
+    const modalBackdrop = document.getElementById("modal-backdrop");
+    const stageWrap = document.getElementById("stage-wrap");
+    const calloutsLayer = document.getElementById("callouts-layer");
+    const stepCaptionEl = document.getElementById("step-caption");
+    const progressFill = document.getElementById("progress-fill");
+    const progressTrack = document.getElementById("progress-track");
+    const stepDots = document.getElementById("step-dots");
+    const flavourSwitcher = document.getElementById("flavour-switcher");
+    const buildLayersStrip = document.getElementById("build-layers-strip");
+    const finishBadge = document.getElementById("finish-badge");
+
+    const btnReplay = document.getElementById("btn-replay");
+    const btnPause = document.getElementById("btn-pause");
+    const btnExplode = document.getElementById("btn-explode");
+    const btnSpeed = document.getElementById("btn-speed");
+    const btnCallouts = document.getElementById("btn-callouts");
+    const btnPhoto = document.getElementById("btn-photo");
+    const closeBtn = document.getElementById("close-btn");
+
+    // State
+    let currentProduct = PRODUCTS[3]; // Start on Strawberry Tiramisu so user immediately sees the new spread animation!
+    let currentFilter = "all";
+    let showCallouts = true;
+    let showPhoto = false;
+    let paused = false;
+    let isExploded = false;
+    let explodeAmount = 0; // smoothly interpolated 0..1
+    let speedMultiplier = 1.0;
+
+    let animTime = 0;
+    let lastTs = null;
+    let rafId = 0;
+    let renderFrameFn = () => {};
+    let stepsMeta = [];
+
+    function renderSideProp(prop) {
+      if (prop === "beans") {
+        return `
+          <g transform="translate(100, 326) rotate(-22)">
+            <ellipse cx="0" cy="0" rx="10" ry="14" fill="#593524" stroke="#2e1b12" stroke-width="2.2" />
+            <path d="M-2,-12 C2,-4 -2,4 1,12" fill="none" stroke="#2a160e" stroke-width="2" stroke-linecap="round" />
+            <ellipse cx="-3.5" cy="-4" rx="2.5" ry="5" fill="#8b5d44" opacity="0.55" />
+          </g>
+          <g transform="translate(138, 353) rotate(72)">
+            <ellipse cx="0" cy="0" rx="11.5" ry="16" fill="#633b28" stroke="#2e1b12" stroke-width="2.2" />
+            <path d="M-1,-14 C3,-5 -2,5 1,14" fill="none" stroke="#2a160e" stroke-width="2.1" stroke-linecap="round" />
+            <ellipse cx="-4" cy="-5" rx="3" ry="5.5" fill="#9a6a4e" opacity="0.55" />
+          </g>`;
+      }
+      if (prop === "berriesRed") {
+        return `
+          <g transform="translate(104, 336) rotate(-18)">
+            <path d="M0,-14 C10,-12 13,2 0,16 C-13,2 -10,-12 0,-14 Z" fill="#d92b33" stroke="#2e1b12" stroke-width="2.1" />
+            <path d="M-8,-12 C-4,-8 0,-10 0,-14 C0,-10 4,-8 8,-12" fill="#5b9a3e" stroke="#2e1b12" stroke-width="1.6" stroke-linejoin="round" />
+            <ellipse cx="-4" cy="-4" rx="2.2" ry="4.5" fill="#ff9f9f" opacity="0.45" transform="rotate(-14 -4 -4)" />
+            <circle cx="3" cy="-2" r="1" fill="#fde0a6" /><circle cx="-2" cy="4" r="1" fill="#fde0a6" /><circle cx="3" cy="7" r="1" fill="#fde0a6" />
+          </g>
+          <circle cx="136" cy="360" r="3" fill="#b8242b" opacity="0.7" />`;
+      }
+      if (prop === "berriesBlue") {
+        return `
+          <g transform="translate(100, 332)">
+            <circle cx="0" cy="0" r="12" fill="#4f3c80" stroke="#2e1b12" stroke-width="2.1" />
+            <ellipse cx="-4" cy="-4" rx="3" ry="4.5" fill="#9c89d6" opacity="0.5" transform="rotate(-24 -4 -4)" />
+            <path d="M-3,-11 L0,-8 L3,-11" stroke="#231842" stroke-width="1.5" fill="none" stroke-linecap="round" />
+          </g>
+          <g transform="translate(128, 355)">
+            <circle cx="0" cy="0" r="10.5" fill="#5c4694" stroke="#2e1b12" stroke-width="2" />
+            <ellipse cx="-3" cy="-3.5" rx="2.4" ry="3.8" fill="#a894e0" opacity="0.5" transform="rotate(-24 -3 -3.5)" />
+            <path d="M-2.5,-9.5 L0,-7 L2.5,-9.5" stroke="#231842" stroke-width="1.4" fill="none" stroke-linecap="round" />
+          </g>`;
+      }
+      if (prop === "oreoBits") {
+        return `
+          <g transform="translate(104, 338) rotate(-20)">
+            <polygon points="-12,-6 8,-10 14,4 -6,10" fill="#2d2624" stroke="#181312" stroke-width="2" stroke-linejoin="round" />
+            <path d="M-6,-2 L6,-4" stroke="#625854" stroke-width="1.4" stroke-dasharray="2 2" />
+          </g>
+          <circle cx="132" cy="356" r="4.5" fill="#2b2523" />
+          <circle cx="122" cy="348" r="2.8" fill="#4f4642" />
+          <circle cx="144" cy="364" r="2.5" fill="#26201f" />`;
+      }
+      if (prop === "biscoffBits") {
+        return `
+          <g transform="translate(106, 336) rotate(-24)">
+            <rect x="-16" y="-9" width="32" height="18" rx="3.5" fill="#c97a36" stroke="#2e1b12" stroke-width="2" />
+            <rect x="-12" y="-5" width="24" height="10" rx="1.6" stroke="#f8d8b0" stroke-width="1.2" fill="none" opacity="0.7" />
+          </g>
+          <circle cx="138" cy="356" r="3.4" fill="#a6581e" />
+          <circle cx="147" cy="361" r="2.2" fill="#d88a42" />`;
+      }
+      if (prop === "chocoBits") {
+        return `
+          <g transform="translate(102, 334) rotate(-18)">
+            <path d="M-12,-6 L8,-10 L14,6 L-8,10 Z" fill="#3c1e12" stroke="#200e06" stroke-width="2" stroke-linejoin="round" />
+            <path d="M-8,-4 L5,-6" stroke="#7a4c34" stroke-width="1.4" stroke-linecap="round" />
+          </g>
+          <g transform="translate(134, 358) rotate(22)">
+            <path d="M-9,-4 L8,-6 L6,6 L-8,4 Z" fill="#4d2817" stroke="#200e06" stroke-width="1.8" stroke-linejoin="round" />
+          </g>`;
+      }
+      return `
+        <g transform="translate(104, 338) rotate(-28)">
+          <path d="M-18,0 C-8,-6 8,-4 20,2" fill="none" stroke="#4a2c16" stroke-width="3.6" stroke-linecap="round" />
+          <path d="M-16,-1 C-6,-6 8,-4 18,1" fill="none" stroke="#7c5234" stroke-width="1.1" stroke-linecap="round" />
+        </g>
+        <circle cx="130" cy="354" r="3" fill="#c99652" opacity="0.8" />
+        <circle cx="139" cy="360" r="2.2" fill="#b07632" opacity="0.8" />`;
+    }
+
+    function renderGarnish(type) {
+      if (type === "classic") {
+        return `
+          <g id="garnish-sub" opacity="0" transform="translate(346, 166) scale(0.4)">
+            <circle cx="0" cy="0" r="15" fill="#7c4228" stroke="#2e1b12" stroke-width="2.1" />
+            <circle cx="-4" cy="-5" r="4" fill="#a86342" opacity="0.65" />
+          </g>
+          <g id="garnish-main" opacity="0" transform="translate(292, 174) scale(0.5)">
+            <path d="M-6,-10 C-30,-38 -46,-62 -56,-74 C-68,-46 -56,-14 -20,0 Z" fill="url(#leafDarkGrad)" stroke="#2e1b12" stroke-width="2.2" stroke-linejoin="round" />
+            <path d="M-10,-8 C-16,-44 0,-64 16,-70 C36,-52 34,-20 12,-4 Z" fill="url(#leafDarkGrad)" stroke="#2e1b12" stroke-width="2.2" stroke-linejoin="round" />
+            <path d="M10,-8 C30,-42 54,-58 76,-58 C78,-28 54,-2 18,8 Z" fill="url(#leafDarkGrad)" stroke="#2e1b12" stroke-width="2.2" stroke-linejoin="round" />
+            <path d="M-4,-2 C-40,-22 -78,-10 -98,18 C-62,34 -24,26 -2,8 Z" fill="url(#leafLightGrad)" stroke="#2e1b12" stroke-width="2.3" stroke-linejoin="round" />
+            <path d="M6,0 C44,-14 78,6 96,54 C54,66 18,48 4,14 Z" fill="url(#leafLightGrad)" stroke="#2e1b12" stroke-width="2.3" stroke-linejoin="round" />
+          </g>
+          <g id="garnish-top" opacity="0" transform="translate(278, 198) scale(0.3)">
+            <ellipse cx="0" cy="0" rx="22" ry="19" fill="url(#nutGrad)" stroke="#2e1b12" stroke-width="2.2" />
+            <ellipse cx="-6" cy="-5" rx="5.5" ry="3.6" fill="#f0d4bd" opacity="0.58" />
+          </g>`;
+      }
+      if (type === "chocolate") {
+        return `
+          <g id="garnish-sub" opacity="0" transform="translate(348, 168) scale(0.4)">
+            <path d="M-14,-4 C-4,-28 24,-28 28,-12 C14,-6 2,8 -14,-4 Z" fill="url(#leafLightGrad)" stroke="#2e1b12" stroke-width="2" />
+          </g>
+          <g id="garnish-main" opacity="0" transform="translate(292, 178) scale(0.5)">
+            <g transform="rotate(-14 -24 -12)">
+              <rect x="-52" y="-56" width="58" height="48" rx="7" fill="#3a1e12" stroke="#2e1b12" stroke-width="2.3" />
+              <rect x="-46" y="-50" width="21" height="16" rx="2.5" fill="#5e3421" />
+              <rect x="-21" y="-50" width="21" height="16" rx="2.5" fill="#5e3421" />
+              <rect x="-46" y="-30" width="21" height="16" rx="2.5" fill="#5e3421" />
+              <rect x="-21" y="-30" width="21" height="16" rx="2.5" fill="#5e3421" />
+            </g>
+            <g transform="rotate(12 22 4)">
+              <rect x="-4" y="-34" width="56" height="46" rx="7" fill="#2f170d" stroke="#2e1b12" stroke-width="2.3" />
+              <rect x="2" y="-28" width="20" height="15" rx="2.5" fill="#552e1c" />
+              <rect x="26" y="-28" width="20" height="15" rx="2.5" fill="#552e1c" />
+              <rect x="2" y="-9" width="20" height="15" rx="2.5" fill="#552e1c" />
+              <rect x="26" y="-9" width="20" height="15" rx="2.5" fill="#552e1c" />
+            </g>
+          </g>
+          <g id="garnish-top" opacity="0" transform="translate(274, 198) scale(0.3)">
+            <path d="M-24,8 C-16,-22 14,-28 24,-6 C20,8 4,14 -8,8 C-12,6 -12,-2 -4,-2 C4,-2 8,2 4,8" fill="#59301c" stroke="#2e1b12" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" />
+          </g>`;
+      }
+      if (type === "oreo") {
+        return `
+          <g id="garnish-sub" opacity="0" transform="translate(348, 174) scale(0.4)">
+            <circle cx="0" cy="0" r="14" fill="#2d2624" stroke="#181412" stroke-width="2" />
+            <circle cx="0" cy="0" r="8" fill="none" stroke="#625854" stroke-width="1.4" stroke-dasharray="2 2" />
+          </g>
+          <g id="garnish-main" opacity="0" transform="translate(292, 168) scale(0.5)">
+            <g transform="rotate(-12)">
+              <ellipse cx="0" cy="14" rx="54" ry="30" fill="#1d1816" stroke="#120f0e" stroke-width="2.4" />
+              <ellipse cx="0" cy="4" rx="51" ry="28" fill="#faf5ec" stroke="#2e1b12" stroke-width="1.5" />
+              <ellipse cx="0" cy="-10" rx="54" ry="31" fill="#2e2725" stroke="#120f0e" stroke-width="2.4" />
+              <ellipse cx="0" cy="-10" rx="40" ry="22" fill="none" stroke="#5b514d" stroke-width="2.2" stroke-dasharray="4 4" />
+              <ellipse cx="0" cy="-10" rx="22" ry="11" fill="none" stroke="#6c615d" stroke-width="2" />
+              <path d="M-12,-10 H12 M0,-17 V-3" stroke="#7c706b" stroke-width="2" stroke-linecap="round" />
+            </g>
+          </g>
+          <g id="garnish-top" opacity="0" transform="translate(242, 194) scale(0.3)">
+            <path d="M-20,6 C-12,-16 14,-20 22,-4 C12,12 -6,18 -20,6 Z" fill="#2b2523" stroke="#151210" stroke-width="2" />
+            <path d="M-12,2 C-4,-6 6,-8 14,-2" fill="none" stroke="#faf5ec" stroke-width="4" stroke-linecap="round" />
+          </g>`;
+      }
+      if (type === "strawberry") {
+        return `
+          <g id="garnish-sub" opacity="0" transform="translate(332, 168) scale(0.4)">
+            <path d="M0,-8 C18,-36 48,-36 62,-20 C44,4 18,12 0,-8 Z" fill="url(#leafLightGrad)" stroke="#2e1b12" stroke-width="2.2" />
+          </g>
+          <g id="garnish-main" opacity="0" transform="translate(292, 172) scale(0.5)">
+            <g transform="rotate(-14 -24 -10)">
+              <path d="M-20,-42 C10,-42 26,-16 16,18 C8,38 -10,48 -20,52 C-30,48 -48,38 -56,18 C-66,-16 -50,-42 -20,-42 Z" fill="#d92b33" stroke="#2e1b12" stroke-width="2.6" />
+              <ellipse cx="-34" cy="-14" rx="8" ry="16" fill="#ff9e9e" opacity="0.42" transform="rotate(-16 -34 -14)" />
+              <g fill="#fde0a6">
+                <ellipse cx="-34" cy="-14" rx="2.6" ry="4" /><ellipse cx="-10" cy="-14" rx="2.6" ry="4" />
+                <ellipse cx="-22" cy="4" rx="2.6" ry="4" /><ellipse cx="-38" cy="14" rx="2.6" ry="4" />
+                <ellipse cx="-6" cy="14" rx="2.6" ry="4" /><ellipse cx="-22" cy="28" rx="2.5" ry="3.8" />
+              </g>
+              <path d="M-20,-34 C-34,-34 -46,-26 -54,-24 C-48,-40 -36,-48 -24,-50 C-28,-60 -24,-68 -20,-70 C-16,-68 -12,-60 -16,-50 C-4,-48 8,-40 14,-24 C6,-26 -6,-34 -20,-34 Z" fill="#5b9a3e" stroke="#2e1b12" stroke-width="2.2" stroke-linejoin="round" />
+            </g>
+            <g transform="translate(36, 18) rotate(24)">
+              <path d="M0,-28 C20,-28 32,-8 22,18 C12,32 4,38 0,40 C-4,38 -12,32 -22,18 C-32,-8 -20,-28 0,-28 Z" fill="#f7cfd0" stroke="#2e1b12" stroke-width="2.3" />
+              <path d="M0,-24 C16,-24 26,-6 18,16 C10,28 2,33 0,34 C-2,33 -10,28 -18,16 C-26,-6 -16,-24 0,-24 Z" fill="#e64e54" />
+              <path d="M0,-12 C6,-12 9,-2 0,18 C-9,-2 -6,-12 0,-12 Z" fill="#ffe2e2" />
+            </g>
+          </g>
+          <g id="garnish-top" opacity="0" transform="translate(262, 198) scale(0.3)">
+            <path d="M-26,6 C-16,-22 10,-26 24,-10 C12,14 -8,22 -26,6 Z" fill="url(#leafDarkGrad)" stroke="#2e1b12" stroke-width="2.2" />
+          </g>`;
+      }
+      if (type === "blueberry") {
+        return `
+          <g id="garnish-sub" opacity="0" transform="translate(338, 166) scale(0.4)">
+            <path d="M-4,-4 C14,-34 46,-36 60,-18 C42,6 16,14 -4,-4 Z" fill="url(#leafLightGrad)" stroke="#2e1b12" stroke-width="2.2" />
+          </g>
+          <g id="garnish-main" opacity="0" transform="translate(292, 178) scale(0.5)">
+            <circle cx="-30" cy="-10" r="28" fill="#523f85" stroke="#2e1b12" stroke-width="2.6" />
+            <ellipse cx="-40" cy="-20" rx="7" ry="11" fill="#a894e0" opacity="0.48" transform="rotate(-24 -40 -20)" />
+            <path d="M-38,-35 L-30,-27 L-22,-35" stroke="#231842" stroke-width="3.2" fill="none" stroke-linecap="round" />
+            <circle cx="24" cy="-6" r="26" fill="#463375" stroke="#2e1b12" stroke-width="2.6" />
+            <ellipse cx="15" cy="-15" rx="6" ry="10" fill="#9c89d6" opacity="0.45" transform="rotate(-24 15 -15)" />
+            <path d="M17,-29 L24,-22 L31,-29" stroke="#1e143a" stroke-width="3" fill="none" stroke-linecap="round" />
+            <circle cx="-4" cy="18" r="30" fill="#634ea0" stroke="#2e1b12" stroke-width="2.6" />
+            <ellipse cx="-14" cy="7" rx="8" ry="12" fill="#beb0eb" opacity="0.52" transform="rotate(-24 -14 7)" />
+            <path d="M-12,-9 L-4,-1 L4,-9" stroke="#241942" stroke-width="3.4" fill="none" stroke-linecap="round" />
+          </g>
+          <g id="garnish-top" opacity="0" transform="translate(262, 198) scale(0.3)">
+            <circle cx="0" cy="0" r="18" fill="#493678" stroke="#2e1b12" stroke-width="2.3" />
+            <ellipse cx="-6" cy="-6" rx="5" ry="7" fill="#a894e0" opacity="0.48" transform="rotate(-24 -6 -6)" />
+          </g>`;
+      }
+      if (type === "biscoff") {
+        return `
+          <g id="garnish-sub" opacity="0" transform="translate(340, 174) scale(0.4)">
+            <g transform="rotate(24)">
+              <rect x="-32" y="-18" width="64" height="36" rx="7" fill="#c97a36" stroke="#2e1b12" stroke-width="2.4" />
+              <rect x="-24" y="-11" width="48" height="22" rx="3" stroke="#f8d8b0" stroke-width="2" fill="none" opacity="0.7" />
+            </g>
+          </g>
+          <g id="garnish-main" opacity="0" transform="translate(288, 170) scale(0.5)">
+            <g transform="rotate(-20 -16 -8)">
+              <rect x="-66" y="-38" width="104" height="60" rx="12" fill="#dc8e46" stroke="#2e1b12" stroke-width="2.8" />
+              <rect x="-54" y="-26" width="80" height="36" rx="5" stroke="#fae0be" stroke-width="2.5" fill="none" opacity="0.78" />
+              <path d="M-38,-8 H10" stroke="#fae0be" stroke-width="3.2" stroke-linecap="round" opacity="0.88" />
+            </g>
+            <g transform="rotate(14 18 14)">
+              <rect x="-36" y="-22" width="106" height="62" rx="12" fill="#c6722d" stroke="#2e1b12" stroke-width="2.8" />
+              <rect x="-24" y="-10" width="82" height="38" rx="5" stroke="#fae0be" stroke-width="2.5" fill="none" opacity="0.78" />
+              <path d="M-6,9 H42" stroke="#fae0be" stroke-width="3.2" stroke-linecap="round" opacity="0.88" />
+            </g>
+          </g>
+          <g id="garnish-top" opacity="0" transform="translate(258, 200) scale(0.3)">
+            <circle cx="0" cy="0" r="14" fill="#a6581e" stroke="#2e1b12" stroke-width="2" />
+            <circle cx="14" cy="-6" r="9" fill="#d88a42" stroke="#2e1b12" stroke-width="1.8" />
+          </g>`;
+      }
+      return `
+        <g id="garnish-sub" opacity="0" transform="translate(342, 168) scale(0.4)">
+          <path d="M-24,8 C-8,-14 18,-18 32,0" fill="none" stroke="#4a2c16" stroke-width="6" stroke-linecap="round" />
+        </g>
+        <g id="garnish-main" opacity="0" transform="translate(292, 174) scale(0.5)">
+          <path d="M-48,18 C-56,-4 -32,-20 -16,-14 C-16,-36 16,-44 26,-22 C48,-24 58,-2 48,18 C24,30 -24,30 -48,18 Z" fill="#fffaf0" stroke="#2e1b12" stroke-width="2.6" stroke-linejoin="round" />
+          <path d="M-28,6 C-16,-18 16,-18 28,6" fill="none" stroke="#e7cfab" stroke-width="3.2" stroke-linecap="round" />
+          <circle cx="-12" cy="-2" r="2.2" fill="#4a2c16" /><circle cx="14" cy="-6" r="2" fill="#4a2c16" />
+        </g>
+        <g id="garnish-top" opacity="0" transform="translate(260, 198) scale(0.3)">
+          <path d="M-18,12 C-8,-12 16,-16 26,0 C12,18 -6,22 -18,12 Z" fill="url(#leafLightGrad)" stroke="#2e1b12" stroke-width="2.2" />
+        </g>`;
+    }
+
+    // Authentic finishing tool SVG per product (ZERO dusting for Strawberry / Blueberry / Biscoff / Chocolate / Oreo!)
+    function renderTopTool(toolType, t) {
+      if (toolType === "spreadSpoon") {
+        // Wooden compote ladle / dessert spoon loaded with real berry spread!
+        return `
+          <g id="tool-finish" opacity="0">
+            <g transform="rotate(-14)">
+              <path d="M18,-6 C46,-26 84,-52 108,-68" stroke="#2e1b12" stroke-width="11" stroke-linecap="round" />
+              <path d="M18,-6 C46,-26 84,-52 108,-68" stroke="url(#rosewoodGrad)" stroke-width="6.5" stroke-linecap="round" />
+              <!-- Metal/wooden bowl gliding flat across top surface -->
+              <ellipse cx="0" cy="4" rx="34" ry="13" fill="url(#steelGrad)" stroke="#2e1b12" stroke-width="2.2" />
+              <ellipse cx="-2" cy="3" rx="27" ry="9" fill="${t.top2}" />
+              <!-- Glossy berry mound on spoon -->
+              <path d="M-24,4 C-14,-8 12,-9 22,2 C10,11 -14,11 -24,4 Z" fill="${t.top1}" />
+              <ellipse cx="-8" cy="0" rx="8" ry="3" fill="${t.topHi}" opacity="0.6" />
+              <!-- Small thick trailing dollop underneath spoon rim -->
+              <path d="M-18,12 C-8,22 8,24 16,14 Z" fill="${t.top2}" opacity="0.92" />
+            </g>
+          </g>`;
+      }
+      if (toolType === "paletteKnife") {
+        // Angled baker's palette knife gliding silky Biscoff butter in a thick ribbon!
+        return `
+          <g id="tool-finish" opacity="0">
+            <g transform="rotate(-12)">
+              <path d="M50,-48 C58,-54 70,-50 74,-40 L42,-16 L28,-28 Z" fill="url(#rosewoodGrad)" stroke="#2e1b12" stroke-width="2.2" stroke-linejoin="round" />
+              <circle cx="56" cy="-37" r="2.2" fill="#e5b869" stroke="#2e1b12" stroke-width="1" />
+              <path d="M35,-22 L18,-8 L4,2" stroke="#2e1b12" stroke-width="6" stroke-linecap="round" />
+              <path d="M35,-22 L18,-8 L4,2" stroke="url(#steelGrad)" stroke-width="3" stroke-linecap="round" />
+              <path d="M6,-2 L-56,12 C-64,14 -62,22 -52,22 L12,8 C16,6 13,0 6,-2 Z" fill="url(#steelGrad)" stroke="#2e1b12" stroke-width="2" stroke-linejoin="round" />
+              <!-- Thick caramelised Biscoff ribbon curled along blade edge -->
+              <path d="M-54,20 C-40,30 -16,28 4,14 C10,10 12,14 4,20 C-14,34 -38,34 -54,24 Z" fill="${t.top1}" stroke="#2e1b12" stroke-width="1.6" stroke-linejoin="round" />
+              <path d="M-40,22 C-28,25 -16,22 -6,17" fill="none" stroke="${t.topHi}" stroke-width="2.2" stroke-linecap="round" opacity="0.7" />
+            </g>
+          </g>`;
+      }
+      if (toolType === "pitcher") {
+        // Pouring chocolate ganache pitcher with live glossy ribbon stream!
+        return `
+          <g id="tool-finish" opacity="0">
+            <g transform="rotate(-18)">
+              <!-- Handle -->
+              <path d="M28,-48 C50,-48 54,-18 32,-12" fill="none" stroke="#2e1b12" stroke-width="7" stroke-linecap="round" />
+              <path d="M28,-48 C50,-48 54,-18 32,-12" fill="none" stroke="url(#rosewoodGrad)" stroke-width="3.6" stroke-linecap="round" />
+              <!-- Ceramic creamer/pitcher body -->
+              <path d="M-24,-54 C-10,-58 14,-58 28,-52 L24,-6 C12,0 -14,0 -24,-8 L-34,-42 C-38,-46 -30,-52 -24,-54 Z" fill="#faf3e8" stroke="#2e1b12" stroke-width="2.3" stroke-linejoin="round" />
+              <ellipse cx="0" cy="-52" rx="24" ry="6" fill="${t.top2}" stroke="#2e1b12" stroke-width="1.8" />
+              <path d="M12,-42 L10,-12" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.75" />
+              <!-- Continuous thick pouring ganache ribbon -->
+              <path id="pour-ribbon" d="M-32,-44 C-44,-26 -42,8 -38,54" fill="none" stroke="${t.top2}" stroke-width="10" stroke-linecap="round" />
+              <path id="pour-ribbon-hi" d="M-31,-42 C-41,-26 -40,6 -37,50" fill="none" stroke="${t.topHi}" stroke-width="2.8" stroke-linecap="round" opacity="0.6" />
+            </g>
+          </g>`;
+      }
+      if (toolType === "scoop") {
+        // Chunky cookie scoop tipping dark biscuit chunks!
+        return `
+          <g id="tool-finish" opacity="0">
+            <g id="scoop-body">
+              <path d="M26,-26 L92,-46" stroke="#2e1b12" stroke-width="8" stroke-linecap="round" />
+              <path d="M26,-26 L92,-46" stroke="url(#steelGrad)" stroke-width="4" stroke-linecap="round" />
+              <path d="M-28,-22 C-26,0 -8,10 14,6 C28,2 32,-16 26,-28 Z" fill="url(#steelGrad)" stroke="#2e1b12" stroke-width="2.2" stroke-linejoin="round" />
+              <ellipse cx="0" cy="-22" rx="26" ry="8" fill="${t.top2}" stroke="#2e1b12" stroke-width="1.8" />
+            </g>
+            <g id="chunk-particles"></g>
+          </g>`;
+      }
+      if (toolType === "pipingBag") {
+        // Conical baker's piping bag with star tip swirling vanilla cream!
+        return `
+          <g id="tool-finish" opacity="0">
+            <g transform="rotate(14)">
+              <path d="M-6,-2 L-16,-24 L26,-116 C30,-124 44,-120 42,-110 L10,-22 Z" fill="#fffaf2" stroke="#2e1b12" stroke-width="2.3" stroke-linejoin="round" />
+              <path d="M-10,-20 L10,-20 L4,4 L-4,4 Z" fill="url(#steelGrad)" stroke="#2e1b12" stroke-width="1.9" stroke-linejoin="round" />
+              <path d="M0,4 C-2,12 2,16 0,22" fill="none" stroke="${t.top1}" stroke-width="6" stroke-linecap="round" />
+              <path d="M10,-86 L-4,-34" stroke="#e8dcc8" stroke-width="2" stroke-linecap="round" />
+            </g>
+          </g>`;
+      }
+      // Classic Tiramisu only: soft cocoa puff & fine sifter
+      return `
+        <g id="tool-finish" opacity="0">
+          <g id="sifter-body">
+            <path d="M36,-14 L96,-26" stroke="#2e1b12" stroke-width="6.5" stroke-linecap="round" />
+            <path d="M36,-14 L96,-26" stroke="url(#steelGrad)" stroke-width="3.2" stroke-linecap="round" />
+            <path d="M-36,-18 C-34,4 -18,14 0,14 C18,14 34,4 36,-18 Z" fill="#d8d2cb" stroke="#2e1b12" stroke-width="2.1" stroke-linejoin="round" />
+            <ellipse cx="0" cy="-18" rx="37" ry="10" fill="url(#steelGrad)" stroke="#2e1b12" stroke-width="2.1" />
+            <ellipse cx="0" cy="-18" rx="31" ry="7.2" fill="${t.top2}" />
+          </g>
+          <g id="chunk-particles"></g>
+        </g>`;
+    }
+
+    // Real-world viscosity & unique drip silhouettes per Cheesecake flavour!
+    // Every flavour has its own count, width, spacing, neck pinch, length, and ooze speed.
+    const DRIP_PROFILES = {
+      // Dark chocolate ganache: fluid, sleek, long dramatic drips with slender necks
+      chocolate: {
+        saddleDip: 1.5,
+        oozeStart: 3.78,
+        oozeSpan: 1.18,
+        wobbleAmp: 4.0,
+        drips: [
+          { cx: 148, rimY: 206, halfW: 9,   maxLen: 44, neck: 0.44, bulb: 0.82, delay: 0.04 },
+          { cx: 180, rimY: 218, halfW: 11,  maxLen: 94, neck: 0.40, bulb: 0.80, delay: 0.00 },
+          { cx: 216, rimY: 233, halfW: 8.5, maxLen: 28, neck: 0.50, bulb: 0.84, delay: 0.16 },
+          { cx: 250, rimY: 247, halfW: 10.5,maxLen: 72, neck: 0.42, bulb: 0.82, delay: 0.08 },
+          { cx: 292, rimY: 256, halfW: 11,  maxLen: 56, neck: 0.45, bulb: 0.84, delay: 0.14 },
+          { cx: 334, rimY: 243, halfW: 11.5,maxLen: 88, neck: 0.40, bulb: 0.80, delay: 0.02 },
+          { cx: 382, rimY: 226, halfW: 9,   maxLen: 34, neck: 0.48, bulb: 0.82, delay: 0.20 },
+          { cx: 422, rimY: 212, halfW: 10.5,maxLen: 66, neck: 0.43, bulb: 0.82, delay: 0.10 },
+          { cx: 454, rimY: 201, halfW: 8.5, maxLen: 24, neck: 0.54, bulb: 0.84, delay: 0.24 },
+        ],
+      },
+      // Homemade strawberry compote: rustic, chunky, plump berry-heavy uneven drops
+      strawberry: {
+        saddleDip: 3.0,
+        oozeStart: 3.88,
+        oozeSpan: 1.28,
+        wobbleAmp: 2.6,
+        drips: [
+          { cx: 162, rimY: 211, halfW: 14,  maxLen: 56, neck: 0.62, bulb: 0.94, delay: 0.04 },
+          { cx: 208, rimY: 230, halfW: 16.5,maxLen: 34, neck: 0.72, bulb: 0.96, delay: 0.12 },
+          { cx: 256, rimY: 249, halfW: 14.5,maxLen: 66, neck: 0.60, bulb: 0.92, delay: 0.00 },
+          { cx: 312, rimY: 250, halfW: 15,  maxLen: 28, neck: 0.74, bulb: 0.95, delay: 0.18 },
+          { cx: 368, rimY: 231, halfW: 17,  maxLen: 60, neck: 0.62, bulb: 0.94, delay: 0.06 },
+          { cx: 428, rimY: 210, halfW: 13.5,maxLen: 32, neck: 0.68, bulb: 0.94, delay: 0.16 },
+        ],
+      },
+      // Wild blueberry compote: thick jammy spills clustered organically on two sides
+      blueberry: {
+        saddleDip: 2.8,
+        oozeStart: 3.92,
+        oozeSpan: 1.26,
+        wobbleAmp: 2.8,
+        drips: [
+          { cx: 154, rimY: 208, halfW: 12.5,maxLen: 64, neck: 0.56, bulb: 0.92, delay: 0.00 },
+          { cx: 192, rimY: 223, halfW: 13.5,maxLen: 46, neck: 0.60, bulb: 0.90, delay: 0.09 },
+          { cx: 234, rimY: 240, halfW: 11.5,maxLen: 22, neck: 0.72, bulb: 0.90, delay: 0.18 },
+          { cx: 284, rimY: 258, halfW: 15,  maxLen: 34, neck: 0.70, bulb: 0.94, delay: 0.22 },
+          { cx: 344, rimY: 239, halfW: 14,  maxLen: 72, neck: 0.54, bulb: 0.92, delay: 0.04 },
+          { cx: 390, rimY: 223, halfW: 14.5,maxLen: 50, neck: 0.58, bulb: 0.92, delay: 0.12 },
+          { cx: 438, rimY: 206, halfW: 11.5,maxLen: 26, neck: 0.68, bulb: 0.90, delay: 0.20 },
+        ],
+      },
+      // Warm Lotus Biscoff spread: dense, broad, slow scalloped cookie-butter curtains (never thin icicles!)
+      biscoff: {
+        saddleDip: 4.5,
+        oozeStart: 3.98,
+        oozeSpan: 1.38,
+        wobbleAmp: 1.4,
+        drips: [
+          { cx: 168, rimY: 214, halfW: 21,  maxLen: 32, neck: 0.84, bulb: 0.94, delay: 0.02 },
+          { cx: 226, rimY: 237, halfW: 23,  maxLen: 44, neck: 0.80, bulb: 0.94, delay: 0.08 },
+          { cx: 292, rimY: 256, halfW: 24,  maxLen: 36, neck: 0.84, bulb: 0.95, delay: 0.14 },
+          { cx: 362, rimY: 233, halfW: 23,  maxLen: 48, neck: 0.78, bulb: 0.94, delay: 0.04 },
+          { cx: 428, rimY: 210, halfW: 19,  maxLen: 26, neck: 0.86, bulb: 0.94, delay: 0.16 },
+        ],
+      },
+    };
+
+    function getDripProfile(flavour) {
+      return DRIP_PROFILES[flavour] || DRIP_PROFILES.chocolate;
+    }
+
+    function buildSeamlessGlazePath(profile, lens) {
+      const drips = profile.drips;
+      // Back top contour matching cream cheese top edge exactly
+      let d = "M 126,196 C 178,174 234,158 290,151 C 302,148 314,149 326,152 C 376,162 426,175 468,187 C 474,189 475,194 472,199";
+
+      // Sweep RIGHT -> LEFT along the front lip, weaving every drip seamlessly!
+      for (let i = drips.length - 1; i >= 0; i--) {
+        const dr = drips[i];
+        const rawLen = Math.max(4, lens[i]);
+        const rX = dr.cx + dr.halfW;
+        const lX = dr.cx - dr.halfW;
+        const neckRatio = rawLen < 16 ? 0.88 : dr.neck;
+        const bulbRatio = rawLen < 16 ? 0.94 : dr.bulb;
+        const neckW = dr.halfW * neckRatio;
+        const bulbW = dr.halfW * bulbRatio;
+        const tipY = dr.rimY + rawLen;
+
+        // Smooth bridge from previous edge/drip to this drip's flared right shoulder
+        if (i === drips.length - 1) {
+          d += ` Q 463,200 ${rX.toFixed(1)},${dr.rimY.toFixed(1)}`;
+        } else {
+          const prev = drips[i + 1];
+          const prevLX = prev.cx - prev.halfW;
+          const midX = (prevLX + rX) / 2;
+          const midY = (prev.rimY + dr.rimY) / 2 + profile.saddleDip;
+          d += ` Q ${midX.toFixed(1)},${midY.toFixed(1)} ${rX.toFixed(1)},${dr.rimY.toFixed(1)}`;
+        }
+
+        // Right shoulder -> pinched neck -> plump rounded bottom -> left neck -> left shoulder
+        d += ` C ${(dr.cx + dr.halfW * 0.72).toFixed(1)},${(dr.rimY + rawLen * 0.14).toFixed(1)} ${(dr.cx + neckW).toFixed(1)},${(dr.rimY + rawLen * 0.34).toFixed(1)} ${(dr.cx + neckW).toFixed(1)},${(dr.rimY + rawLen * 0.52).toFixed(1)}`;
+        d += ` C ${(dr.cx + neckW).toFixed(1)},${(dr.rimY + rawLen * 0.68).toFixed(1)} ${(dr.cx + bulbW).toFixed(1)},${(dr.rimY + rawLen * 0.76).toFixed(1)} ${(dr.cx + bulbW).toFixed(1)},${(dr.rimY + rawLen * 0.88).toFixed(1)}`;
+        d += ` C ${(dr.cx + bulbW).toFixed(1)},${(tipY + 3).toFixed(1)} ${(dr.cx - bulbW).toFixed(1)},${(tipY + 3).toFixed(1)} ${(dr.cx - bulbW).toFixed(1)},${(dr.rimY + rawLen * 0.88).toFixed(1)}`;
+        d += ` C ${(dr.cx - bulbW).toFixed(1)},${(dr.rimY + rawLen * 0.76).toFixed(1)} ${(dr.cx - neckW).toFixed(1)},${(dr.rimY + rawLen * 0.68).toFixed(1)} ${(dr.cx - neckW).toFixed(1)},${(dr.rimY + rawLen * 0.52).toFixed(1)}`;
+        d += ` C ${(dr.cx - neckW).toFixed(1)},${(dr.rimY + rawLen * 0.34).toFixed(1)} ${(dr.cx - dr.halfW * 0.72).toFixed(1)},${(dr.rimY + rawLen * 0.14).toFixed(1)} ${lX.toFixed(1)},${dr.rimY.toFixed(1)}`;
+      }
+
+      d += " Q 134,204 126,196 Z";
+      return d;
+    }
+
+    function renderTopSurface(product, seamlessDrip = false) {
+      const t = product.theme;
+      const topSeeds = t.seeds ? `
+        <g fill="#fde0a6" opacity="0.9">
+          <ellipse cx="188" cy="196" rx="1.7" ry="2.3" /><ellipse cx="228" cy="210" rx="1.7" ry="2.3" />
+          <ellipse cx="268" cy="226" rx="1.7" ry="2.3" /><ellipse cx="312" cy="218" rx="1.7" ry="2.3" />
+          <ellipse cx="358" cy="204" rx="1.7" ry="2.3" /><ellipse cx="404" cy="194" rx="1.7" ry="2.3" />
+          <ellipse cx="286" cy="186" rx="1.5" ry="2.1" /><ellipse cx="242" cy="188" rx="1.5" ry="2.1" />
+        </g>` : "";
+
+      const blueberryChunks = t.blueberryChunks ? `
+        <g fill="#2e1f54" stroke="#1e133b" stroke-width="1.2" opacity="0.88">
+          <circle cx="204" cy="202" r="5.5" /><circle cx="246" cy="218" r="6" />
+          <circle cx="294" cy="232" r="5.5" /><circle cx="348" cy="214" r="6" />
+          <circle cx="392" cy="198" r="5" /><circle cx="266" cy="186" r="5" />
+          <circle cx="332" cy="188" r="5.5" />
+        </g>
+        <g fill="#b9a8ea" opacity="0.55">
+          <circle cx="202" cy="200" r="1.8" /><circle cx="244" cy="216" r="2" />
+          <circle cx="292" cy="230" r="1.8" /><circle cx="346" cy="212" r="2" />
+        </g>` : "";
+
+      if (t.topMode === "ganache" || t.topMode === "compote" || t.topMode === "spread") {
+        // Real thick spread / glossy glaze with undulating spread ridges and edge drips
+        const spreadWaves = t.topMode === "spread" ? `
+          <path d="M168,196 C214,178 268,176 322,188 C364,198 408,196 436,190" fill="none" stroke="${t.topHi}" stroke-width="4" stroke-linecap="round" opacity="0.45" />
+          <path d="M198,218 C242,204 294,218 336,204 C368,194 398,202 418,204" fill="none" stroke="${t.top3}" stroke-width="2.4" stroke-linecap="round" opacity="0.3" />` : `
+          <path d="M172,188 C218,174 268,166 316,164 C354,164 392,174 422,184" fill="none" stroke="${t.topHi}" stroke-width="5.2" stroke-linecap="round" opacity="0.46" />
+          <ellipse cx="222" cy="196" rx="22" ry="7" fill="#ffffff" opacity="0.22" transform="rotate(-8 222 196)" />
+          <ellipse cx="362" cy="186" rx="24" ry="7" fill="#ffffff" opacity="0.18" transform="rotate(8 362 186)" />`;
+
+        if (seamlessDrip) {
+          const profile = getDripProfile(product.flavour);
+          const initialD = buildSeamlessGlazePath(profile, profile.drips.map(() => 6));
+          const dripShines = profile.drips.map((dr, i) => `
+            <ellipse id="drip-shine-${i}" cx="${(dr.cx - dr.halfW * 0.28).toFixed(1)}" cy="${(dr.rimY + 12).toFixed(1)}" rx="${Math.max(2, dr.halfW * 0.18).toFixed(1)}" ry="6.5" fill="#ffffff" opacity="0" />
+          `).join("");
+          const dripShadows = profile.drips.map((dr, i) => `
+            <ellipse id="drip-shadow-${i}" cx="${(dr.cx + 1.5).toFixed(1)}" cy="${(dr.rimY + 10).toFixed(1)}" rx="${(dr.halfW * 0.72).toFixed(1)}" ry="3.2" fill="#2e1b12" opacity="0" />
+          `).join("");
+          return `
+            <g id="drip-shadows-group">${dripShadows}</g>
+            <path id="seamless-glaze-path" d="${initialD}" fill="url(#topGrad)" stroke="#2e1b12" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" />
+            ${spreadWaves}
+            ${topSeeds}
+            ${blueberryChunks}
+            <g id="drip-shines-group">${dripShines}</g>`;
+        }
+
+        return `
+          <path d="M130,188 C180,171 236,158 290,150 C302,147 314,148 326,151 C376,161 426,174 462,186 C471,190 474,200 469,210 C454,216 446,230 438,242 C430,252 420,232 410,222 C398,228 388,242 378,256 C368,268 356,238 348,228 C334,234 318,248 308,268 C298,284 282,280 272,262 C260,246 248,238 238,256 C226,274 214,250 204,234 C192,226 178,242 166,232 C154,224 146,210 132,206 C124,200 124,193 130,188 Z" fill="url(#topGrad)" stroke="#2e1b12" stroke-width="2.2" stroke-linejoin="round" />
+          ${spreadWaves}
+          ${topSeeds}
+          ${blueberryChunks}`;
+      }
+
+      if (t.topMode === "vanillaSwirl") {
+        return `
+          <path d="M132,188 C182,171 236,158 290,150 C302,147 314,148 326,151 C376,161 426,174 462,186 C470,189 472,196 468,202 C412,224 352,244 292,262 C282,264 272,263 262,258 C214,238 170,218 130,202 C124,198 126,191 132,188 Z" fill="url(#topGrad)" stroke="#2e1b12" stroke-width="2.1" stroke-linejoin="round" />
+          <path id="swirl-ribbon" d="M174,196 C214,174 292,166 364,180 C414,190 416,212 372,226 C318,244 252,244 222,224 C198,208 214,192 262,190 C302,188 334,200 322,212 C310,222 280,222 272,212" fill="none" stroke="#e4c9a2" stroke-width="7" stroke-linecap="round" stroke-dasharray="640" stroke-dashoffset="640" opacity="0.92" />`;
+      }
+
+      if (t.topMode === "crumble") {
+        // Chunky biscuit polygons instead of dust
+        return `
+          <path d="M130,188 C180,171 236,158 290,150 C302,147 314,148 326,151 C376,161 426,174 462,186 C470,189 472,198 468,206 C446,216 414,230 374,244 C338,256 306,272 283,276 C262,272 228,254 196,238 C164,222 142,214 130,206 C124,200 125,192 130,188 Z" fill="url(#topGrad)" stroke="#2e1b12" stroke-width="2.2" stroke-linejoin="round" />
+          <g fill="${t.crumb}" stroke="#14100e" stroke-width="1.2">
+            <polygon points="158,198 172,194 176,204 162,208" />
+            <polygon points="196,212 212,208 218,220 202,224" />
+            <polygon points="244,226 260,222 266,236 248,238" />
+            <polygon points="292,240 310,236 314,250 296,252" />
+            <polygon points="338,220 356,216 360,228 342,232" />
+            <polygon points="384,206 402,202 406,214 388,218" />
+            <polygon points="236,184 252,180 256,192 240,194" />
+            <polygon points="314,182 332,178 336,190 318,194" />
+            <polygon points="274,204 290,200 294,212 278,214" />
+          </g>`;
+      }
+
+      // Classic cocoa powder cloud top
+      return `
+        <path d="M132,187 C182,172 238,160 290,152 C302,149 314,150 326,153 C376,163 426,176 462,187 C468,189 471,193 470,198" fill="none" stroke="#2e1b12" stroke-width="2.3" stroke-linecap="round" />
+        <path d="M290,153 C302,150 314,151 326,154 C376,164 426,177 462,188 C468,190 470,194 468,198 C458,200 448,201 438,207 C428,213 416,210 402,214 C388,218 374,226 358,231 C342,236 326,242 312,253 C300,262 292,272 283,274 C273,272 265,260 254,252 C240,242 224,238 208,230 C192,222 176,217 162,209 C152,204 144,206 136,204 C129,202 127,195 132,188 C182,173 238,161 290,153 Z" fill="url(#topGrad)" />
+        <g fill="${t.crumb}" opacity="0.92" filter="url(#powderFilter)">
+          <ellipse cx="148" cy="208" rx="3.4" ry="2.2" /><circle cx="176" cy="217" r="2.6" />
+          <ellipse cx="209" cy="232" rx="2.8" ry="1.9" /><circle cx="246" cy="250" r="2.8" />
+          <ellipse cx="283" cy="275" rx="3.6" ry="2.4" /><ellipse cx="334" cy="242" rx="3.1" ry="1.9" />
+          <ellipse cx="376" cy="227" rx="2.8" ry="1.8" /><ellipse cx="422" cy="213" rx="3.1" ry="2.0" />
+        </g>`;
+    }
+
+    function commonDefs(product) {
+      const t = product.theme;
+      return `
+        <defs>
+          <linearGradient id="plateRimGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#ffffff" /><stop offset="55%" stop-color="#f5efe8" /><stop offset="100%" stop-color="#dfd5ca" />
+          </linearGradient>
+          <linearGradient id="plateInnerGrad" x1="15%" y1="10%" x2="85%" y2="90%">
+            <stop offset="0%" stop-color="#ebe4dc" /><stop offset="45%" stop-color="#f8f4ee" /><stop offset="100%" stop-color="#e1d6ca" />
+          </linearGradient>
+          <linearGradient id="spongeLeftGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="${t.spongeL1 || t.crustL1}" /><stop offset="55%" stop-color="${t.spongeL2 || t.crustL2}" /><stop offset="100%" stop-color="${t.spongeL3 || t.crustL3}" />
+          </linearGradient>
+          <linearGradient id="spongeRightGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="${t.spongeR1 || t.crustR1}" /><stop offset="60%" stop-color="${t.spongeR2 || t.crustR2}" /><stop offset="100%" stop-color="${t.spongeR3 || t.crustR3}" />
+          </linearGradient>
+          <linearGradient id="creamLeftGrad" x1="0%" y1="0%" x2="100%" y2="80%">
+            <stop offset="0%" stop-color="${t.creamL1}" /><stop offset="65%" stop-color="${t.creamL2}" /><stop offset="100%" stop-color="${t.creamL3}" />
+          </linearGradient>
+          <linearGradient id="creamRightGrad" x1="0%" y1="0%" x2="100%" y2="60%">
+            <stop offset="0%" stop-color="${t.creamR1}" /><stop offset="55%" stop-color="${t.creamR2}" /><stop offset="100%" stop-color="${t.creamR3}" />
+          </linearGradient>
+          <linearGradient id="topGrad" x1="20%" y1="10%" x2="85%" y2="90%">
+            <stop offset="0%" stop-color="${t.top1}" /><stop offset="48%" stop-color="${t.top2}" /><stop offset="100%" stop-color="${t.top3}" />
+          </linearGradient>
+          <linearGradient id="sheenGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#ffffff" stop-opacity="0" />
+            <stop offset="48%" stop-color="#ffffff" stop-opacity="0.45" />
+            <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+          </linearGradient>
+          <radialGradient id="nutGrad" cx="38%" cy="32%" r="65%">
+            <stop offset="0%" stop-color="#e5bfa2" /><stop offset="55%" stop-color="#c4916c" /><stop offset="100%" stop-color="#966444" />
+          </radialGradient>
+          <linearGradient id="leafLightGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#a8c15e" /><stop offset="100%" stop-color="#738f36" />
+          </linearGradient>
+          <linearGradient id="leafDarkGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#839c43" /><stop offset="100%" stop-color="#576d26" />
+          </linearGradient>
+          <linearGradient id="rosewoodGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#5a2b18" /><stop offset="35%" stop-color="#8d492c" /><stop offset="100%" stop-color="#421d0e" />
+          </linearGradient>
+          <linearGradient id="steelGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#f2f4f6" /><stop offset="35%" stop-color="#cfd5db" /><stop offset="65%" stop-color="#eef1f4" /><stop offset="100%" stop-color="#9aa2aa" />
+          </linearGradient>
+          <clipPath id="clip-sheen-mask">
+            <path d="M126,150 L474,150 L474,390 L126,390 Z" />
+          </clipPath>
+          <clipPath id="clip-top-spread">
+            <rect id="clip-rect-spread" x="118" y="138" width="0" height="215" />
+          </clipPath>
+          <clipPath id="clip-top-radial">
+            <ellipse id="clip-ellipse-radial" cx="298" cy="212" rx="0" ry="0" />
+          </clipPath>
+          <filter id="splatterFilter" x="-15%" y="-15%" width="130%" height="130%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7" result="noise" />
+            <feDisplacementMap in="SourceGraphic" in2="noise" scale="16" xChannelSelector="R" yChannelSelector="G" />
+          </filter>
+          <filter id="powderFilter" x="-10%" y="-10%" width="120%" height="120%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.18" numOctaves="2" seed="11" result="pNoise" />
+            <feDisplacementMap in="SourceGraphic" in2="pNoise" scale="4.2" xChannelSelector="R" yChannelSelector="G" />
+          </filter>
+        </defs>`;
+    }
+
+    // Build Tiramisu with REAL ITALIAN BAKERY PROCESS:
+    // Ceramic plate -> 3 staggered dipped sponge fingers (individual placement + dark soak absorb!) ->
+    // Piped mascarpone pillow row -> 3 cross-layered fingers -> Top smooth cream -> Real topping tool -> Garnish!
+    function buildTiramisuSVG(product) {
+      const t = product.theme;
+      const isSpread = product.toolType === "spreadSpoon" || product.toolType === "paletteKnife";
+      const isBerry = product.flavour === "strawberry" || product.flavour === "blueberry";
+      const finishLabel =
+        product.toolType === "spreadSpoon" ? `Ladling & spreading real ${product.flavour} compote` :
+        product.toolType === "paletteKnife" ? "Fanning thick silky Biscoff spread with palette knife" :
+        product.toolType === "pitcher" ? "Pouring glossy dark chocolate ganache ribbon" :
+        product.toolType === "scoop" ? "Scattering chunky crushed Oreo cookie pieces" :
+        "Dusting fine dark cocoa powder through sieve";
+
+      stepsMeta = [
+        { end: 0.52, caption: "Warm ceramic plate & garnish set down" },
+        { end: 1.58, caption: `Laying 3 ${isBerry ? "berry-dipped" : "espresso-dipped"} sponge fingers one by one` },
+        { end: 2.52, caption: "Piping plump mascarpone cream pillows in a row" },
+        { end: 3.32, caption: "Cross-layering top soaked fingers & smoothing cream" },
+        { end: 4.82, caption: finishLabel },
+        { end: BASE_DURATION, caption: "Finishing garnish & warm cafe sheen" },
+      ];
+
+      const speckleMarkup = t.speckles ? `
+        <g fill="${t.speckleColor}" opacity="0.72">
+          <circle cx="164" cy="272" r="2.2" /><circle cx="196" cy="288" r="1.8" /><circle cx="232" cy="306" r="2.5" />
+          <circle cx="268" cy="324" r="1.6" /><circle cx="316" cy="312" r="2.4" /><circle cx="358" cy="296" r="1.9" />
+          <circle cx="408" cy="278" r="2.2" /><circle cx="446" cy="264" r="1.8" /><circle cx="218" cy="230" r="2.6" />
+          <circle cx="262" cy="252" r="1.9" /><circle cx="312" cy="242" r="2.3" /><circle cx="364" cy="222" r="2.1" />
+        </g>` : "";
+
+      const swirlMarkup = t.swirlColor ? `
+        <path d="M148,274 C192,298 238,318 282,334 C332,318 390,298 448,276" fill="none" stroke="${t.swirlColor}" stroke-width="3.2" stroke-linecap="round" opacity="0.34" />
+        <path d="M158,218 C206,240 248,256 286,266 C334,250 388,232 436,214" fill="none" stroke="${t.swirlColor}" stroke-width="3.5" stroke-linecap="round" opacity="0.36" />` : "";
+
+      const topClipAttr = isSpread ? 'clip-path="url(#clip-top-spread)"' : 'clip-path="url(#clip-top-radial)"';
+
+      svg.innerHTML = `
+        ${commonDefs(product)}
+
+        <!-- Warm Cafe Halo -->
+        <g id="layer-halo" opacity="0">
+          <g filter="url(#splatterFilter)">
+            <path d="M84,262 C52,244 48,204 74,184 C58,154 84,122 120,128 C130,88 172,70 208,92 C228,50 282,40 318,66 C354,42 408,56 430,94 C468,82 504,110 502,150 C534,162 550,200 524,232 C542,250 526,274 492,276 L118,276 C98,276 90,268 84,262 Z" fill="${t.halo1}" opacity="0.74" />
+            <path d="M128,254 C106,228 112,176 148,152 C168,112 226,84 286,92 C338,78 402,102 434,146 C472,162 494,206 474,246 Z" fill="${t.halo2}" opacity="0.48" />
+          </g>
+        </g>
+
+        <g id="explode-guides" opacity="0" stroke="${product.accent}" stroke-width="1.4" stroke-dasharray="4 5">
+          <line x1="126" y1="312" x2="126" y2="112" />
+          <line x1="472" y1="316" x2="472" y2="116" />
+          <line x1="284" y1="378" x2="284" y2="164" />
+        </g>
+
+        <!-- Ceramic Plate -->
+        <g id="layer-plate" opacity="0">
+          <ellipse cx="300" cy="404" rx="236" ry="72" fill="${t.shadow2}" opacity="0.88" />
+          <ellipse cx="316" cy="422" rx="228" ry="72" fill="${t.shadow1}" opacity="0.88" />
+          <path d="M29,324 C29,252 150,202 300,202 C450,202 571,252 571,324 C571,400 450,454 300,454 C150,454 29,400 29,324 Z" fill="url(#plateRimGrad)" stroke="#2e1b12" stroke-width="2.6" />
+          <path d="M52,322 C52,260 163,216 300,216 C437,216 548,260 548,322 C548,386 437,434 300,434 C163,434 52,386 52,322 Z" fill="url(#plateInnerGrad)" stroke="#cfc3b6" stroke-width="1.4" />
+        </g>
+
+        <g id="layer-side-prop" opacity="0">${renderSideProp(t.sideProp)}</g>
+
+        <!-- Layer 1: 3 Individual Staggered Ladyfinger Sponge Strips (dipped & placed 1-2-3!) -->
+        <g id="layer-sponge-1">
+          <!-- Back-left finger -->
+          <g id="finger-1a" opacity="0">
+            <path d="M126,288 L236,248 L342,296 L232,338 Z" fill="${t.spongeTop}" stroke="#2e1b12" stroke-width="2.1" stroke-linejoin="round" />
+            <path d="M126,288 L232,338 L232,384 C194,366 156,348 134,332 C121,322 120,302 126,288 Z" fill="url(#spongeLeftGrad)" stroke="#2e1b12" stroke-width="2.1" stroke-linejoin="round" />
+            <!-- Porous crumb speckles -->
+            <g fill="${t.soak}" opacity="0.28"><circle cx="152" cy="316" r="2.2"/><circle cx="178" cy="336" r="2"/><circle cx="204" cy="352" r="2.5"/></g>
+            <!-- Soaked rim darkening -->
+            <path id="soak-1a" d="M126,312 L232,362 L232,384 C194,366 156,348 134,332 C124,324 122,318 126,312 Z" fill="${t.soak}" opacity="0" />
+          </g>
+          <!-- Center finger -->
+          <g id="finger-1b" opacity="0">
+            <path d="M180,268 L296,240 L406,278 L284,362 L232,338 Z" fill="${t.spongeTop}" stroke="#2e1b12" stroke-width="2.1" stroke-linejoin="round" />
+            <path d="M232,338 L284,362 L284,410 C278,410 274,409 272,408 C258,402 244,394 232,384 Z" fill="url(#spongeLeftGrad)" stroke="#2e1b12" stroke-width="2.1" stroke-linejoin="round" />
+            <path d="M284,362 L406,318 L406,368 C368,384 328,400 284,410 Z" fill="url(#spongeRightGrad)" stroke="#2e1b12" stroke-width="2.1" stroke-linejoin="round" />
+            <path id="soak-1b" d="M232,362 L284,386 L406,342 L406,368 C362,386 324,402 284,410 L232,384 Z" fill="${t.soak}" opacity="0" />
+          </g>
+          <!-- Front-right finger -->
+          <g id="finger-1c" opacity="0">
+            <path d="M284,362 L406,278 L472,294 L350,340 Z" fill="${t.spongeTop}" stroke="#2e1b12" stroke-width="2.1" stroke-linejoin="round" />
+            <path d="M406,318 L472,294 C478,310 476,336 460,345 C444,352 426,360 406,368 Z" fill="url(#spongeRightGrad)" stroke="#2e1b12" stroke-width="2.1" stroke-linejoin="round" />
+            <path id="soak-1c" d="M406,342 L474,316 C476,330 470,340 460,345 L406,368 Z" fill="${t.soak}" opacity="0" />
+            <!-- Soft biscuit seams across front right -->
+            <line x1="284" y1="362" x2="284" y2="408" stroke="#2e1b12" stroke-width="1.6" opacity="0.45" />
+          </g>
+          <!-- Glossy drizzle brush droplets hovering when soaking -->
+          <g id="soak-drips" opacity="0" fill="${t.soak}">
+            <ellipse cx="192" cy="288" rx="4" ry="6" />
+            <ellipse cx="294" cy="280" rx="5" ry="7" />
+            <ellipse cx="394" cy="286" rx="4" ry="6" />
+          </g>
+        </g>
+
+        <!-- Layer 2: Piped Mascarpone Pillows (puffed in 1-2-3-4-5 across the sponge!) -->
+        <g id="layer-cream-1">
+          <g id="cream1-base" opacity="0">
+            <path d="M126,258 C180,238 238,223 296,212 C356,224 416,244 472,270 C414,290 348,310 284,332 C230,308 176,282 126,258 Z" fill="${t.creamTop}" stroke="#2e1b12" stroke-width="2.0" stroke-linejoin="round" />
+            <path d="M126,258 C176,282 230,308 284,332 C348,310 414,290 472,270 C478,280 478,294 473,301 C460,308 444,308 428,316 C412,324 394,324 376,333 C358,342 338,346 320,356 C304,364 292,378 284,377 C275,378 267,368 258,360 C244,348 230,348 216,338 C200,327 184,325 168,315 C152,305 138,303 128,292 C120,283 120,268 126,258 Z" fill="url(#creamLeftGrad)" />
+            <path d="M284,332 C348,310 414,290 472,270 C478,280 478,294 473,301 C460,308 444,308 428,316 C412,324 394,324 376,333 C358,342 338,346 320,356 C304,364 292,378 284,377 Z" fill="url(#creamRightGrad)" opacity="0.72" />
+            ${speckleMarkup}
+            ${swirlMarkup}
+            <path d="M126,258 C176,282 230,308 284,332 C348,310 414,290 472,270 C478,280 478,294 473,301 C460,308 444,308 428,316 C412,324 394,324 376,333 C358,342 338,346 320,356 C304,364 292,378 284,377 C275,378 267,368 258,360 C244,348 230,348 216,338 C200,327 184,325 168,315 C152,305 138,303 128,292 C120,283 120,268 126,258 Z" fill="none" stroke="#2e1b12" stroke-width="2.2" stroke-linejoin="round" />
+          </g>
+          <!-- Plump rosettes popping in sequentially before merging into smooth cream! -->
+          <g id="pillow-row">
+            <ellipse id="pil-0" cx="164" cy="276" rx="28" ry="18" fill="${t.creamL1}" stroke="#2e1b12" stroke-width="1.8" opacity="0" />
+            <ellipse id="pil-1" cx="222" cy="306" rx="30" ry="19" fill="${t.creamL1}" stroke="#2e1b12" stroke-width="1.8" opacity="0" />
+            <ellipse id="pil-2" cx="286" cy="322" rx="32" ry="20" fill="${t.creamL1}" stroke="#2e1b12" stroke-width="1.8" opacity="0" />
+            <ellipse id="pil-3" cx="352" cy="300" rx="30" ry="19" fill="${t.creamR1}" stroke="#2e1b12" stroke-width="1.8" opacity="0" />
+            <ellipse id="pil-4" cx="422" cy="280" rx="28" ry="18" fill="${t.creamR1}" stroke="#2e1b12" stroke-width="1.8" opacity="0" />
+          </g>
+        </g>
+
+        <!-- Layer 3: Cross-Layered Middle Sponge (slides in gently from opposite diagonals!) -->
+        <g id="layer-sponge-2" opacity="0">
+          <path d="M126,234 C180,214 238,199 296,188 C356,200 416,219 473,244 C412,264 348,285 284,306 C228,283 176,258 126,234 Z" fill="${t.spongeTop}" stroke="#2e1b12" stroke-width="2.0" stroke-linejoin="round" />
+          <!-- Cross-hatch ladyfinger lines -->
+          <path d="M210,208 L368,278 M258,196 L422,262 M170,220 L328,292" fill="none" stroke="${t.spongeLine}" stroke-width="2" stroke-linecap="round" opacity="0.52" />
+          <path d="M126,234 C176,258 228,283 284,306 C348,285 412,264 473,244 C478,253 478,264 473,272 C459,279 436,288 412,296 C384,305 354,314 328,323 C308,329 295,339 284,338 C272,339 258,329 242,322 C222,314 198,301 176,290 C156,280 136,271 127,262 C122,255 122,242 126,234 Z" fill="url(#spongeLeftGrad)" />
+          <path d="M284,306 C348,285 412,264 473,244 C478,253 478,264 473,272 C459,279 436,288 412,296 C384,305 354,314 328,323 C308,329 295,339 284,338 Z" fill="url(#spongeRightGrad)" opacity="0.68" />
+          <path d="M134,252 C162,266 192,280 224,295 C248,306 266,317 284,324 C324,312 370,296 412,282 C438,273 458,266 471,259" fill="none" stroke="${t.soak}" stroke-width="4" stroke-linecap="round" opacity="0.82" />
+          <path d="M126,234 C176,258 228,283 284,306 C348,285 412,264 473,244 C478,253 478,264 473,272 C459,279 436,288 412,296 C384,305 354,314 328,323 C308,329 295,339 284,338 C272,339 258,329 242,322 C222,314 198,301 176,290 C156,280 136,271 127,262 C122,255 122,242 126,234 Z" fill="none" stroke="#2e1b12" stroke-width="2.2" stroke-linejoin="round" />
+        </g>
+
+        <!-- Layer 4: Plush Top Mascarpone Cloud -->
+        <g id="layer-cream-2" opacity="0">
+          <path d="M290,153 C302,150 314,151 326,154 C376,164 424,176 462,188 C470,191 473,198 474,212 C475,226 476,234 473,240 C460,246 444,248 428,256 C410,264 392,264 374,274 C354,284 336,286 318,296 C302,304 292,316 284,316 C275,316 265,305 254,296 C240,284 224,282 208,272 C190,262 174,258 156,248 C142,240 131,238 126,230 C120,221 120,206 126,196 C124,192 126,189 132,188 C180,173 236,161 290,153 Z" fill="url(#creamLeftGrad)" />
+          <path d="M290,153 C302,150 314,151 326,154 C376,164 424,176 462,188 C470,191 472,197 466,202 C412,223 352,242 294,257 C284,259 274,258 264,254 C216,235 170,216 130,200 C123,197 124,191 132,188 C180,173 236,161 290,153 Z" fill="${t.creamTop}" />
+          <path d="M284,257 C346,239 410,218 468,195 C475,206 477,226 473,240 C460,246 444,248 428,256 C410,264 392,264 374,274 C354,284 336,286 318,296 C302,304 292,316 284,316 Z" fill="url(#creamRightGrad)" opacity="0.72" />
+          ${speckleMarkup}
+          ${swirlMarkup}
+          <path d="M290,153 C302,150 314,151 326,154 C376,164 424,176 462,188 C470,191 473,198 474,212 C475,226 476,234 473,240 C460,246 444,248 428,256 C410,264 392,264 374,274 C354,284 336,286 318,296 C302,304 292,316 284,316 C275,316 265,305 254,296 C240,284 224,282 208,272 C190,262 174,258 156,248 C142,240 131,238 126,230 C120,221 120,206 126,196 C124,192 126,189 132,188 C180,173 236,161 290,153 Z" fill="none" stroke="#2e1b12" stroke-width="2.3" stroke-linejoin="round" />
+        </g>
+
+        <!-- Layer 5: Real Flavour Finish -->
+        <g id="layer-top-wrap">
+          <g id="layer-top-finish" ${topClipAttr}>${renderTopSurface(product)}</g>
+        </g>
+
+        <!-- Layer 6: Garnish -->
+        <g id="layer-garnish-wrap">
+          <g id="layer-garnish">${renderGarnish(t.garnish)}</g>
+        </g>
+
+        <g clip-path="url(#clip-sheen-mask)" pointer-events="none">
+          <rect id="sheen-bar" x="-160" y="120" width="90" height="320" transform="skewX(-22)" fill="url(#sheenGrad)" opacity="0" />
+        </g>
+
+        ${renderTopTool(product.toolType, t)}
+      `;
+
+      const q = (id) => svg.querySelector(`#${id}`);
+      const layerHalo = q("layer-halo");
+      const layerPlate = q("layer-plate");
+      const layerSide = q("layer-side-prop");
+      const explodeGuides = q("explode-guides");
+      const layerSponge1 = q("layer-sponge-1");
+      const f1a = q("finger-1a"), f1b = q("finger-1b"), f1c = q("finger-1c");
+      const s1a = q("soak-1a"), s1b = q("soak-1b"), s1c = q("soak-1c");
+      const soakDrips = q("soak-drips");
+      const layerCream1 = q("layer-cream-1");
+      const cream1Base = q("cream1-base");
+      const pillows = [0,1,2,3,4].map((i) => q(`pil-${i}`));
+      const layerSponge2 = q("layer-sponge-2");
+      const layerCream2 = q("layer-cream-2");
+      const layerTopWrap = q("layer-top-wrap");
+      const dripProfile = getDripProfile(product.flavour);
+      const seamlessGlazePath = q("seamless-glaze-path");
+      const dripShines = dripProfile.drips.map((_, i) => q(`drip-shine-${i}`));
+      const dripShadows = dripProfile.drips.map((_, i) => q(`drip-shadow-${i}`));
+      const clipRectSpread = q("clip-rect-spread");
+      const clipEllipseRadial = q("clip-ellipse-radial");
+      const layerGarnishWrap = q("layer-garnish-wrap");
+      const garnishMain = q("garnish-main");
+      const garnishSub = q("garnish-sub");
+      const garnishTop = q("garnish-top");
+      const toolFinish = q("tool-finish");
+      const chunkGroup = q("chunk-particles");
+      const sheenBar = q("sheen-bar");
+
+      const chunks = [];
+      if (chunkGroup) {
+        const isOreo = product.toolType === "scoop";
+        for (let i = 0; i < (isOreo ? 18 : 30); i++) {
+          const item = {
+            xOff: ((i * 31) % 130) - 65,
+            delay: (i % 7) * 0.12,
+            speed: 0.72 + ((i * 17) % 9) * 0.06,
+            rot: (i * 53) % 360,
+          };
+          const el = isOreo
+            ? document.createElementNS(SVG_NS, "polygon")
+            : document.createElementNS(SVG_NS, "circle");
+          if (isOreo) {
+            el.setAttribute("points", "-5,-3 4,-5 6,3 -4,5");
+            el.setAttribute("fill", i % 2 === 0 ? "#241f1d" : "#4a423e");
+            el.setAttribute("stroke", "#120f0e");
+            el.setAttribute("stroke-width", "1");
+          } else {
+            el.setAttribute("r", (1.6 + (i % 3) * 0.6).toFixed(1));
+            el.setAttribute("fill", i % 3 === 0 ? t.particle1 : t.particle2);
+          }
+          el.setAttribute("opacity", "0");
+          chunkGroup.appendChild(el);
+          item.el = el;
+          chunks.push(item);
+        }
+      }
+
+      renderFrameFn = (time, ex) => {
+        layerHalo?.setAttribute("opacity", easeOutCubic(seg(time, 0.0, 0.5)).toFixed(3));
+        const pPlate = easeOutBack(seg(time, 0.04, 0.54));
+        layerPlate?.setAttribute("opacity", clamp01(seg(time, 0.04, 0.22)).toFixed(3));
+        layerPlate?.setAttribute("transform", `translate(0, ${((1 - pPlate) * 26).toFixed(1)})`);
+        explodeGuides?.setAttribute("opacity", (ex * 0.42).toFixed(3));
+
+        const pSide = easeOutBack(seg(time, 0.38, 0.8));
+        layerSide?.setAttribute("opacity", clamp01(seg(time, 0.38, 0.52)).toFixed(3));
+        layerSide?.setAttribute("transform", `translate(0, ${((1 - pSide) * -20).toFixed(1)})`);
+
+        const eS1 = ex * 26, eC1 = ex * 2, eS2 = ex * -22, eC2 = ex * -46, eTop = ex * -68, eGar = ex * -88;
+
+        // 1. THREE INDIVIDUAL LADYFINGER STRIPS placed diagonally 1 -> 2 -> 3!
+        layerSponge1?.setAttribute("transform", `translate(0, ${eS1.toFixed(1)})`);
+        const placeFinger = (el, p, dx, dy, rot) => {
+          if (!el) return;
+          el.setAttribute("opacity", clamp01(p * 3).toFixed(3));
+          const ep = easeOutBack(p);
+          el.setAttribute("transform", `translate(${((1 - ep) * dx).toFixed(1)}, ${((1 - ep) * dy).toFixed(1)}) rotate(${((1 - easeOutCubic(p)) * rot).toFixed(1)} 284 326)`);
+        };
+        placeFinger(f1a, seg(time, 0.5, 0.96), -58, -44, -8);
+        placeFinger(f1b, seg(time, 0.72, 1.18), 0, -56, 3);
+        placeFinger(f1c, seg(time, 0.94, 1.4), 58, -44, 8);
+
+        // Dark espresso/berry absorption climbing UP each finger!
+        const soakOp = easeOutCubic(seg(time, 1.18, 1.62));
+        s1a?.setAttribute("opacity", soakOp.toFixed(2));
+        s1b?.setAttribute("opacity", easeOutCubic(seg(time, 1.28, 1.68)).toFixed(2));
+        s1c?.setAttribute("opacity", easeOutCubic(seg(time, 1.38, 1.76)).toFixed(2));
+        if (time >= 1.1 && time <= 1.68) {
+          const dp = seg(time, 1.1, 1.68);
+          soakDrips?.setAttribute("opacity", (Math.sin(dp * Math.PI) * 0.85).toFixed(2));
+          soakDrips?.setAttribute("transform", `translate(0, ${(dp * 28).toFixed(1)})`);
+        } else {
+          soakDrips?.setAttribute("opacity", "0");
+        }
+
+        // 2. Plump mascarpone pillows pop 1-2-3-4-5 then relax into lush cream sheet!
+        layerCream1?.setAttribute("transform", `translate(0, ${eC1.toFixed(1)})`);
+        pillows.forEach((pil, i) => {
+          const p = seg(time, 1.64 + i * 0.12, 1.98 + i * 0.12);
+          const fadeOut = 1 - seg(time, 2.24, 2.52);
+          pil?.setAttribute("opacity", (clamp01(p * 2.5) * fadeOut).toFixed(3));
+          const sc = 0.25 + 0.75 * easeOutBack(p);
+          pil?.setAttribute("transform", `translate(${pil.getAttribute("cx")}, ${pil.getAttribute("cy")}) scale(${sc.toFixed(3)}) translate(-${pil.getAttribute("cx")}, -${pil.getAttribute("cy")})`);
+        });
+        cream1Base?.setAttribute("opacity", easeOutCubic(seg(time, 2.08, 2.56)).toFixed(3));
+
+        // 3. Cross-layered middle sponge slides gently in from right-diagonal!
+        const pS2 = seg(time, 2.48, 3.0);
+        layerSponge2?.setAttribute("opacity", clamp01(pS2 * 3).toFixed(3));
+        layerSponge2?.setAttribute("transform", `translate(${((1 - easeOutCubic(pS2)) * 46).toFixed(1)}, ${((1 - easeOutCubic(pS2)) * -42 + eS2).toFixed(1)})`);
+
+        // 4. Plush top mascarpone cloud settles cleanly
+        applyDropTransform(layerCream2, seg(time, 2.94, 3.66), eC2, -88, -2.5);
+
+        // 5. Real topping finish
+        layerTopWrap?.setAttribute("transform", `translate(0, ${eTop.toFixed(1)})`);
+        const pTop = seg(time, 3.68, 4.82);
+        if (isSpread) {
+          clipRectSpread?.setAttribute("width", (easeInOutCubic(pTop) * 370).toFixed(1));
+        } else {
+          const ep = easeOutCubic(pTop);
+          clipEllipseRadial?.setAttribute("rx", (ep * 212).toFixed(1));
+          clipEllipseRadial?.setAttribute("ry", (ep * 102).toFixed(1));
+        }
+
+        if (toolFinish) {
+          if (time >= 3.6 && time <= 4.86) {
+            const p = seg(time, 3.6, 4.86);
+            const fade = Math.min(seg(time, 3.6, 3.76), 1 - seg(time, 4.68, 4.86));
+            toolFinish.setAttribute("opacity", clamp01(fade).toFixed(3));
+
+            if (product.toolType === "spreadSpoon" || product.toolType === "paletteKnife") {
+              const tx = 148 + easeInOutCubic(p) * 308;
+              const ty = 196 + eTop + Math.sin(p * Math.PI * 3.5) * 18;
+              toolFinish.setAttribute("transform", `translate(${tx.toFixed(1)}, ${ty.toFixed(1)}) rotate(${(Math.sin(p * Math.PI * 3.5) * 6).toFixed(1)})`);
+            } else if (product.toolType === "pitcher") {
+              const tx = 314 + Math.sin(p * Math.PI * 2) * 34;
+              const ty = 132 + eTop + Math.cos(p * Math.PI * 2) * 8;
+              toolFinish.setAttribute("transform", `translate(${tx.toFixed(1)}, ${ty.toFixed(1)}) rotate(${(-12 - Math.sin(p * Math.PI) * 18).toFixed(1)})`);
+            } else {
+              const sx = 296 + Math.sin(p * Math.PI * 4) * 52;
+              const sy = 104 + eTop + Math.sin(p * Math.PI * 10) * 4;
+              toolFinish.setAttribute("transform", `translate(${sx.toFixed(1)}, ${sy.toFixed(1)}) rotate(${(product.toolType === "scoop" ? -16 - Math.sin(p * Math.PI * 4) * 14 : 0).toFixed(1)})`);
+              chunks.forEach((ck) => {
+                const lt = (p * 2.2 + ck.delay) % 1;
+                ck.el.setAttribute("transform", `translate(${(ck.xOff * 0.65).toFixed(1)}, ${(12 + lt * lt * 124 * ck.speed).toFixed(1)}) rotate(${(ck.rot + lt * 210).toFixed(1)})`);
+                ck.el.setAttribute("opacity", (lt < 0.85 ? fade * 0.94 : 0).toFixed(2));
+              });
+            }
+          } else {
+            toolFinish.setAttribute("opacity", "0");
+          }
+        }
+
+        // 6. Garnish pop + shimmer
+        layerGarnishWrap?.setAttribute("transform", `translate(0, ${eGar.toFixed(1)})`);
+        const pMain = easeOutBack(seg(time, 4.74, 5.18));
+        garnishMain?.setAttribute("opacity", clamp01(seg(time, 4.74, 4.88)).toFixed(3));
+        garnishMain?.setAttribute("transform", `translate(292, ${(174 - (1 - pMain) * 30).toFixed(1)}) scale(${(0.45 + 0.55 * pMain).toFixed(3)})`);
+        const pSub = easeOutBack(seg(time, 4.9, 5.3));
+        garnishSub?.setAttribute("opacity", clamp01(seg(time, 4.9, 5.04)).toFixed(3));
+        garnishSub?.setAttribute("transform", `translate(342, ${(168 - (1 - pSub) * 24).toFixed(1)}) scale(${(0.38 + 0.62 * pSub).toFixed(3)})`);
+        const pTopG = easeOutBack(seg(time, 5.02, 5.42));
+        garnishTop?.setAttribute("opacity", clamp01(seg(time, 5.02, 5.16)).toFixed(3));
+        garnishTop?.setAttribute("transform", `translate(274, ${(198 - (1 - pTopG) * 26).toFixed(1)}) scale(${(0.32 + 0.68 * pTopG).toFixed(3)})`);
+
+        if (time >= 5.12 && time <= 5.78) {
+          const sp = seg(time, 5.12, 5.78);
+          sheenBar?.setAttribute("x", lerp(-120, 620, easeInOutCubic(sp)).toFixed(1));
+          sheenBar?.setAttribute("opacity", (Math.sin(sp * Math.PI) * 0.65).toFixed(3));
+        } else {
+          sheenBar?.setAttribute("opacity", "0");
+        }
+
+        document.getElementById("callout-bot").classList.toggle("visible", time >= 1.35);
+        document.getElementById("callout-mid").classList.toggle("visible", time >= 2.38);
+        document.getElementById("callout-top").classList.toggle("visible", time >= 4.55);
+      };
+    }
+
+    // Build Cheesecake with UNIQUE "Crumb Rain -> Tamper Press -> Rising Pour -> Clear Collar Lift-Off -> Authentic Finish" choreography!
+    function buildCheesecakeSVG(product) {
+      const t = product.theme;
+      const isSpread = product.toolType === "spreadSpoon" || product.toolType === "paletteKnife";
+      const finishLabel =
+        product.toolType === "spreadSpoon" ? `Spreading actual ${product.flavour} compote with spoon` :
+        product.toolType === "paletteKnife" ? "Spreading thick silky Biscoff butter with palette knife" :
+        product.toolType === "pitcher" ? "Pouring warm glossy dark chocolate ganache" :
+        product.toolType === "scoop" ? "Tossing chunky crushed Oreo cookie pieces" :
+        "Piping silky whipped vanilla cream swirl";
+
+      stepsMeta = [
+        { end: 0.72, caption: "Placing ceramic plate & clear square pastry collar" },
+        { end: 1.78, caption: "Packing toasted digestive crumbs with wooden tamper" },
+        { end: 2.95, caption: "Pouring silky cream cheese filling up to the rim" },
+        { end: 3.62, caption: "Chilling set & lifting off the clear collar — reveal!" },
+        { end: 4.92, caption: finishLabel },
+        { end: BASE_DURATION, caption: "Finishing garnish & chilled chef's shimmer" },
+      ];
+
+      const speckleMarkup = t.speckles ? `
+        <g fill="${t.speckleColor}" opacity="0.72">
+          <circle cx="164" cy="242" r="2.6" /><circle cx="192" cy="268" r="2.1" /><circle cx="224" cy="296" r="2.8" />
+          <circle cx="262" cy="316" r="2.0" /><circle cx="308" cy="306" r="2.7" /><circle cx="352" cy="288" r="2.2" />
+          <circle cx="394" cy="264" r="2.5" /><circle cx="436" cy="246" r="2.1" /><circle cx="244" cy="262" r="2.3" />
+          <circle cx="332" cy="248" r="2.4" /><circle cx="412" cy="214" r="2.2" /><circle cx="272" cy="218" r="1.9" />
+        </g>` : "";
+
+      const vanillaMarkup = t.vanillaSpecks ? `
+        <g fill="#4e321a" opacity="0.55">
+          <circle cx="170" cy="252" r="1.3" /><circle cx="212" cy="282" r="1.2" /><circle cx="256" cy="308" r="1.4" />
+          <circle cx="298" cy="294" r="1.2" /><circle cx="348" cy="274" r="1.3" /><circle cx="392" cy="250" r="1.2" />
+        </g>` : "";
+
+      const swirlMarkup = t.swirlColor ? `
+        <path d="M138,242 C178,264 218,282 264,308 C312,292 372,268 456,238" fill="none" stroke="${t.swirlColor}" stroke-width="5.2" stroke-linecap="round" opacity="0.32" />
+        <path d="M150,278 C196,298 242,320 278,334 C332,314 390,290 446,268" fill="none" stroke="${t.swirlColor}" stroke-width="4" stroke-linecap="round" opacity="0.26" />` : "";
+
+      const topClipAttr = isSpread ? 'clip-path="url(#clip-top-spread)"' : 'clip-path="url(#clip-top-radial)"';
+
+      svg.innerHTML = `
+        ${commonDefs(product)}
+        <defs>
+          <clipPath id="clip-cc-rise">
+            <rect id="clip-rect-cc-rise" x="115" y="340" width="375" height="0" />
+          </clipPath>
+          <linearGradient id="collarGlass" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#ffffff" stop-opacity="0.46" />
+            <stop offset="28%" stop-color="#e8f3f8" stop-opacity="0.16" />
+            <stop offset="65%" stop-color="#ffffff" stop-opacity="0.34" />
+            <stop offset="100%" stop-color="#dce8ee" stop-opacity="0.28" />
+          </linearGradient>
+          <linearGradient id="tamperWood" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#8c5a2b" />
+            <stop offset="42%" stop-color="#c9935b" />
+            <stop offset="100%" stop-color="#6e431c" />
+          </linearGradient>
+        </defs>
+
+        <!-- Halo -->
+        <g id="layer-halo" opacity="0">
+          <g filter="url(#splatterFilter)">
+            <path d="M88,262 C56,244 52,202 78,182 C62,152 88,120 124,126 C134,86 176,68 212,90 C232,48 286,38 322,64 C358,40 412,54 434,92 C472,80 508,108 506,148 C538,160 554,198 528,230 C546,248 530,272 496,274 L122,274 C102,274 94,266 88,262 Z" fill="${t.halo1}" opacity="0.72" />
+            <path d="M132,254 C110,228 116,176 152,152 C172,112 230,84 290,92 C342,78 406,102 438,146 C476,162 498,206 478,246 Z" fill="${t.halo2}" opacity="0.48" />
+          </g>
+        </g>
+
+        <g id="explode-guides" opacity="0" stroke="${product.accent}" stroke-width="1.4" stroke-dasharray="4 5">
+          <line x1="126" y1="308" x2="126" y2="128" />
+          <line x1="472" y1="312" x2="472" y2="132" />
+          <line x1="284" y1="376" x2="284" y2="176" />
+        </g>
+
+        <!-- Chilled Slate / Parchment Pastry Board (visually distinct from Tiramisu's round ceramic plate!) -->
+        <g id="layer-plate" opacity="0">
+          <path d="M56,348 L294,458 L544,348 L302,244 Z" fill="rgba(46,27,18,0.16)" transform="translate(8,14)" />
+          <path d="M46,336 L292,452 L552,336 L300,224 Z" fill="#dcd4ca" stroke="#2e1b12" stroke-width="2.4" stroke-linejoin="round" />
+          <path d="M46,336 L292,452 L292,464 L46,348 Z" fill="#b7ada1" stroke="#2e1b12" stroke-width="2.2" stroke-linejoin="round" />
+          <path d="M292,452 L552,336 L552,348 L292,464 Z" fill="#9c9184" stroke="#2e1b12" stroke-width="2.2" stroke-linejoin="round" />
+          <!-- Crisp white parchment sheet resting on slate board -->
+          <path d="M74,334 L294,436 L526,334 L300,236 Z" fill="#fbf7f1" stroke="#cfc5b9" stroke-width="1.4" stroke-linejoin="round" />
+        </g>
+
+        <g id="layer-side-prop" opacity="0">${renderSideProp(t.sideProp)}</g>
+
+        <!-- Clear Acetate / Springform Square Collar — BACK WALL (behind crust & batter) -->
+        <g id="collar-back" opacity="0">
+          <path d="M122,190 C178,168 238,154 296,144 C358,154 418,168 476,188 L476,342 C416,320 356,304 296,294 C238,304 178,320 122,340 Z" fill="url(#collarGlass)" stroke="rgba(120,145,160,0.48)" stroke-width="1.6" />
+        </g>
+
+        <!-- Digestive Crumb Rain particles (before tamper packs them!) -->
+        <g id="crumb-rain" opacity="0"></g>
+
+        <!-- Layer 1: Digestive Biscuit Crust (packed down by wooden tamper!) -->
+        <g id="layer-crust-wrap">
+          <g id="layer-crust" opacity="0">
+            <path d="M126,282 C180,262 238,246 296,234 C356,246 416,264 472,288 C412,312 346,336 284,356 C232,332 176,304 126,282 Z" fill="${t.crustTop}" stroke="#2e1b12" stroke-width="2.1" stroke-linejoin="round" />
+            <path d="M126,282 C176,304 232,332 284,356 C346,336 412,312 472,288 C478,308 476,336 460,345 C418,364 362,386 314,404 C298,410 288,412 272,408 C226,388 176,360 134,332 C121,322 120,298 126,282 Z" fill="url(#spongeLeftGrad)" />
+            <path d="M284,356 C346,336 412,312 472,288 C478,308 476,336 460,345 C418,364 362,386 314,404 C298,410 290,411 284,409 Z" fill="url(#spongeRightGrad)" opacity="0.68" />
+            <g fill="${t.crustL3}" opacity="0.62">
+              <circle cx="146" cy="316" r="2.6" /><circle cx="168" cy="330" r="2.1" /><circle cx="188" cy="342" r="2.8" />
+              <circle cx="216" cy="356" r="2.2" /><circle cx="242" cy="372" r="2.9" /><circle cx="272" cy="386" r="2.3" />
+              <circle cx="304" cy="388" r="2.5" /><circle cx="336" cy="374" r="2.1" /><circle cx="368" cy="360" r="2.7" />
+              <circle cx="404" cy="346" r="2.3" /><circle cx="438" cy="330" r="2.8" />
+            </g>
+            <path d="M126,282 C176,304 232,332 284,356 C346,336 412,312 472,288 C478,308 476,336 460,345 C418,364 362,386 314,404 C298,410 288,412 272,408 C226,388 176,360 134,332 C121,322 120,298 126,282 Z" fill="none" stroke="#2e1b12" stroke-width="2.4" stroke-linejoin="round" />
+          </g>
+        </g>
+
+        <!-- Layer 2: Rising Self-Leveling Cream Cheese Body (poured upward from crust!) -->
+        <g id="layer-cc-body-wrap">
+          <g id="layer-cc-body" clip-path="url(#clip-cc-rise)">
+            <path d="M290,151 C302,148 314,149 326,152 C376,162 424,174 462,186 C472,190 475,200 475,228 C475,256 476,274 472,288 C414,312 346,336 284,356 C232,332 176,304 126,282 C122,262 122,226 126,196 C126,191 128,188 132,186 C180,171 236,159 290,151 Z" fill="url(#creamLeftGrad)" />
+            <path d="M290,151 C302,148 314,149 326,152 C376,162 424,174 462,186 C470,189 472,196 466,202 C412,223 352,242 294,257 C284,259 274,258 264,254 C216,235 170,216 130,200 C123,197 124,191 132,186 C180,171 236,159 290,151 Z" fill="${t.creamTop}" />
+            <path d="M284,257 C346,239 410,218 468,195 C475,212 476,262 472,288 C414,312 346,336 284,356 Z" fill="url(#creamRightGrad)" opacity="0.72" />
+            ${speckleMarkup}
+            ${vanillaMarkup}
+            ${swirlMarkup}
+            <path d="M290,151 C302,148 314,149 326,152 C376,162 424,174 462,186 C472,190 475,200 475,228 C475,256 476,274 472,288 C414,312 346,336 284,356 C232,332 176,304 126,282 C122,262 122,226 126,196 C126,191 128,188 132,186 C180,171 236,159 290,151 Z" fill="none" stroke="#2e1b12" stroke-width="2.4" stroke-linejoin="round" />
+          </g>
+          <!-- Live liquid meniscus ring floating at top of rising batter -->
+          <ellipse id="fill-meniscus" cx="296" cy="300" rx="158" ry="44" fill="${t.creamTop}" stroke="${t.swirlColor || '#cbb396'}" stroke-width="2.4" opacity="0" />
+          <!-- Expanding ribbon-fold pool ripples RIGHT where cream lands inside mold! -->
+          <g id="impact-ripples" opacity="0">
+            <ellipse id="imp-rip-0" cx="290" cy="280" rx="14" ry="5" fill="${t.creamL1}" stroke="${t.swirlColor || '#c9af8f'}" stroke-width="2" />
+            <ellipse id="imp-rip-1" cx="290" cy="280" rx="28" ry="9" fill="none" stroke="${t.swirlColor || '#cbb396'}" stroke-width="1.8" opacity="0.7" />
+            <ellipse id="imp-rip-2" cx="290" cy="280" rx="44" ry="13" fill="none" stroke="#ffffff" stroke-width="2.2" opacity="0.65" />
+          </g>
+        </g>
+
+        <!-- Dynamic REAL Cream Stream & Falling Flavour Dollops (INSIDE the mold, behind front glass!) -->
+        <g id="stream-and-plops" opacity="0" pointer-events="none">
+          <!-- Outer soft cream edge for strong figure-ground contrast -->
+          <path id="batter-stream-outline" d="" fill="${t.creamL3}" stroke="#2e1b12" stroke-opacity="0.28" stroke-width="2" stroke-linejoin="round" />
+          <!-- Main thick velvety ribbon fill -->
+          <path id="batter-stream-core" d="" fill="${t.creamL1}" />
+          <!-- Optional flavour swirl ribbon streaking down inside the cream stream -->
+          <path id="batter-stream-swirl" d="" fill="none" stroke="${t.swirlColor || t.creamR2}" stroke-width="3.2" stroke-linecap="round" opacity="0.58" />
+          <!-- Bright glossy ribbon highlight -->
+          <path id="batter-stream-hi" d="" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.88" />
+          <!-- Plump falling cream blobs & Oreo/berry specks riding the stream -->
+          <g id="stream-blobs"></g>
+          <!-- Soft coiled splash mound piling right where cream hits surface -->
+          <g id="splash-mound" opacity="0">
+            <ellipse cx="0" cy="0" rx="22" ry="7.5" fill="${t.creamL1}" stroke="#2e1b12" stroke-opacity="0.26" stroke-width="1.6" />
+            <ellipse cx="-2" cy="-3" rx="13" ry="4.5" fill="${t.creamTop}" />
+          </g>
+        </g>
+
+        <!-- Clear Acetate / Springform Square Collar — FRONT GLASS WALL (lifts off cleanly!) -->
+        <g id="collar-front" opacity="0" pointer-events="none">
+          <path d="M122,190 L284,264 L476,188 L476,348 L284,418 L122,338 Z" fill="url(#collarGlass)" stroke="rgba(255,255,255,0.85)" stroke-width="2.2" stroke-linejoin="round" />
+          <!-- Front corner vertical rim highlight -->
+          <line x1="284" y1="264" x2="284" y2="418" stroke="rgba(255,255,255,0.85)" stroke-width="2.4" />
+          <!-- Diagonal glass reflection streaks -->
+          <path d="M158,214 L212,238 L192,368 L146,346 Z" fill="#ffffff" opacity="0.24" />
+          <path d="M352,242 L392,226 L380,382 L342,396 Z" fill="#ffffff" opacity="0.18" />
+          <!-- Top collar lip rim -->
+          <path d="M122,190 C178,168 238,154 296,144 C358,154 418,168 476,188 L284,264 Z" fill="none" stroke="rgba(120,145,160,0.6)" stroke-width="2.2" stroke-linejoin="round" />
+          <!-- Subtle steel springform buckle/clasp on right corner -->
+          <rect x="466" y="254" width="14" height="32" rx="4" fill="url(#steelGrad)" stroke="#2e1b12" stroke-width="1.6" />
+          <circle cx="473" cy="270" r="2.2" fill="#5e6770" />
+        </g>
+
+        <!-- Chilled Frost Sparkles right before collar lift-off -->
+        <g id="frost-sparkles" opacity="0" fill="#ffffff" stroke="#8cb8cf" stroke-width="1">
+          <path d="M168,248 L173,234 L178,248 L192,253 L178,258 L173,272 L168,258 L154,253 Z" />
+          <path d="M402,216 L406,206 L410,216 L420,220 L410,224 L406,234 L402,224 L392,220 Z" />
+          <path d="M276,294 L279,286 L282,294 L290,297 L282,300 L279,308 L276,300 L268,297 Z" />
+        </g>
+
+        <!-- Wooden Biscuit Tamper Press -->
+        <g id="tool-tamper" opacity="0" pointer-events="none">
+          <!-- Turned handle -->
+          <path d="M284,186 L284,242 L308,242 L308,186 Z" fill="url(#tamperWood)" stroke="#2e1b12" stroke-width="2.2" stroke-linejoin="round" />
+          <ellipse cx="296" cy="184" rx="18" ry="8" fill="url(#tamperWood)" stroke="#2e1b12" stroke-width="2.2" />
+          <!-- Flat square/diamond tamper plate -->
+          <path d="M150,278 C196,260 246,246 296,236 C346,246 396,260 444,282 C394,302 338,322 284,338 C236,318 190,296 150,278 Z" fill="url(#tamperWood)" stroke="#2e1b12" stroke-width="2.3" stroke-linejoin="round" />
+          <path d="M150,278 L284,338 L284,350 L150,290 Z" fill="#8b5a2b" stroke="#2e1b12" stroke-width="2.1" stroke-linejoin="round" />
+          <path d="M284,338 L444,282 L444,294 L284,350 Z" fill="#6f451d" stroke="#2e1b12" stroke-width="2.1" stroke-linejoin="round" />
+        </g>
+
+        <!-- Tilted Ceramic Pouring Bowl (emptying live, pouring directly INTO the mold!) -->
+        <g id="tool-batter-pour" opacity="0" pointer-events="none">
+          <g id="batter-bowl-rot">
+            <!-- Handle on right side of pouring bowl -->
+            <path d="M36,-32 C62,-32 64,2 34,6" fill="none" stroke="#2e1b12" stroke-width="8" stroke-linecap="round" />
+            <path d="M36,-32 C62,-32 64,2 34,6" fill="none" stroke="#e9dfd2" stroke-width="4" stroke-linecap="round" />
+            <!-- Ceramic bowl body with rounded spout lip on left -->
+            <path d="M-46,-40 C-36,-44 26,-44 38,-38 L32,8 C22,20 -18,22 -30,8 C-38,-2 -44,-22 -52,-34 C-54,-38 -50,-39 -46,-40 Z" fill="#f3eadf" stroke="#2e1b12" stroke-width="2.4" stroke-linejoin="round" />
+            <!-- Subtle warm curved bowl shading -->
+            <path d="M-26,6 C-12,16 14,16 28,6 L32,-34 C24,-30 16,-28 10,-28 L8,4 Z" fill="#dfd2c3" opacity="0.55" />
+            <path d="M18,-28 L16,4" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.72" />
+            <!-- Bowl top rim opening -->
+            <ellipse cx="-6" cy="-38" rx="42" ry="10.5" fill="#e6d9c9" stroke="#2e1b12" stroke-width="2.1" />
+            <!-- Live cream inside bowl (shrinks/empties as mold fills!) -->
+            <ellipse id="bowl-cream-level" cx="-10" cy="-37" rx="34" ry="8" fill="${t.creamL1}" stroke="${t.swirlColor || '#cbb396'}" stroke-width="1.5" />
+            <!-- Cream lip overflowing right off the spout tip! -->
+            <path id="spout-lip" d="M-50,-36 C-56,-34 -56,-24 -48,-20 C-40,-18 -38,-28 -44,-34 Z" fill="${t.creamL1}" stroke="#2e1b12" stroke-opacity="0.28" stroke-width="1.4" />
+          </g>
+        </g>
+
+        <!-- Layer 3: Top Finish — ONE seamless continuous glaze path that actually oozes teardrop drips! -->
+        <g id="layer-top-wrap">
+          <g id="layer-top-finish" ${topClipAttr}>${renderTopSurface(product, true)}</g>
+        </g>
+
+        <!-- Layer 4: Garnish -->
+        <g id="layer-garnish-wrap">
+          <g id="layer-garnish">${renderGarnish(t.garnish)}</g>
+        </g>
+
+        <g clip-path="url(#clip-sheen-mask)" pointer-events="none">
+          <rect id="sheen-bar" x="-160" y="120" width="90" height="320" transform="skewX(-22)" fill="url(#sheenGrad)" opacity="0" />
+        </g>
+
+        ${renderTopTool(product.toolType, t)}
+      `;
+
+      const q = (id) => svg.querySelector(`#${id}`);
+      const layerHalo = q("layer-halo");
+      const layerPlate = q("layer-plate");
+      const layerSide = q("layer-side-prop");
+      const explodeGuides = q("explode-guides");
+      const collarBack = q("collar-back");
+      const collarFront = q("collar-front");
+      const frostSparkles = q("frost-sparkles");
+      const crumbRainGroup = q("crumb-rain");
+      const layerCrustWrap = q("layer-crust-wrap");
+      const layerCrust = q("layer-crust");
+      const toolTamper = q("tool-tamper");
+      const layerBodyWrap = q("layer-cc-body-wrap");
+      const clipRectRise = q("clip-rect-cc-rise");
+      const fillMeniscus = q("fill-meniscus");
+      const impactRipples = q("impact-ripples");
+      const impRip0 = q("imp-rip-0"), impRip1 = q("imp-rip-1"), impRip2 = q("imp-rip-2");
+      const streamAndPlops = q("stream-and-plops");
+      const streamOutline = q("batter-stream-outline");
+      const streamCore = q("batter-stream-core");
+      const streamSwirl = q("batter-stream-swirl");
+      const streamHi = q("batter-stream-hi");
+      const streamBlobsGroup = q("stream-blobs");
+      const splashMound = q("splash-mound");
+      const toolBatterPour = q("tool-batter-pour");
+      const batterBowlRot = q("batter-bowl-rot");
+      const bowlCreamLevel = q("bowl-cream-level");
+      const spoutLip = q("spout-lip");
+      const layerTopWrap = q("layer-top-wrap");
+      const dripProfile = getDripProfile(product.flavour);
+      const seamlessGlazePath = q("seamless-glaze-path");
+      const dripShines = dripProfile.drips.map((_, i) => q(`drip-shine-${i}`));
+      const dripShadows = dripProfile.drips.map((_, i) => q(`drip-shadow-${i}`));
+      const clipRectSpread = q("clip-rect-spread");
+      const clipEllipseRadial = q("clip-ellipse-radial");
+      const swirlRibbon = q("swirl-ribbon");
+      const layerGarnishWrap = q("layer-garnish-wrap");
+      const garnishMain = q("garnish-main");
+      const garnishSub = q("garnish-sub");
+      const garnishTop = q("garnish-top");
+      const toolFinish = q("tool-finish");
+      const chunkGroup = q("chunk-particles");
+      const sheenBar = q("sheen-bar");
+
+      // Create falling digestive crumbs inside collar
+      const rainCrumbs = [];
+      for (let i = 0; i < 28; i++) {
+        const c = document.createElementNS(SVG_NS, "circle");
+        const r = 2 + (i % 3) * 1.1;
+        c.setAttribute("r", r.toFixed(1));
+        c.setAttribute("fill", i % 2 === 0 ? t.crustL2 : t.crustL3);
+        c.setAttribute("opacity", "0");
+        crumbRainGroup.appendChild(c);
+        rainCrumbs.push({
+          el: c,
+          x: 158 + ((i * 41) % 276),
+          delay: (i % 8) * 0.09,
+          speed: 0.78 + ((i * 13) % 7) * 0.07,
+        });
+      }
+
+      // Create falling plump cream droplets & flavour specks riding the cream stream
+      const streamBlobs = [];
+      for (let i = 0; i < 12; i++) {
+        const isSpeck = t.speckles && i % 2 === 0;
+        const el = document.createElementNS(SVG_NS, isSpeck ? "circle" : "ellipse");
+        if (isSpeck) {
+          el.setAttribute("r", (2.1 + (i % 3) * 0.6).toFixed(1));
+          el.setAttribute("fill", t.speckleColor || "#2d2624");
+        } else {
+          el.setAttribute("rx", (4.2 + (i % 3) * 1.6).toFixed(1));
+          el.setAttribute("ry", (6.5 + (i % 3) * 2.2).toFixed(1));
+          el.setAttribute("fill", i % 4 === 0 && t.swirlColor ? t.swirlColor : t.creamL1);
+          el.setAttribute("stroke", "#2e1b12");
+          el.setAttribute("stroke-opacity", "0.22");
+          el.setAttribute("stroke-width", "1");
+        }
+        el.setAttribute("opacity", "0");
+        streamBlobsGroup.appendChild(el);
+        streamBlobs.push({ el, phase: i / 12, xJit: ((i * 19) % 10) - 5 });
+      }
+
+      const chunks = [];
+      if (chunkGroup) {
+        for (let i = 0; i < 18; i++) {
+          const item = {
+            xOff: ((i * 31) % 130) - 65,
+            delay: (i % 7) * 0.12,
+            speed: 0.72 + ((i * 17) % 9) * 0.06,
+            rot: (i * 53) % 360,
+          };
+          const el = document.createElementNS(SVG_NS, "polygon");
+          el.setAttribute("points", "-5,-3 4,-5 6,3 -4,5");
+          el.setAttribute("fill", i % 2 === 0 ? "#241f1d" : "#4a423e");
+          el.setAttribute("stroke", "#120f0e");
+          el.setAttribute("stroke-width", "1");
+          el.setAttribute("opacity", "0");
+          chunkGroup.appendChild(el);
+          item.el = el;
+          chunks.push(item);
+        }
+      }
+
+      renderFrameFn = (time, ex) => {
+        // 0. Plate + Halo + Clear Collar snaps into place
+        layerHalo?.setAttribute("opacity", easeOutCubic(seg(time, 0.0, 0.52)).toFixed(3));
+        const pPlate = easeOutBack(seg(time, 0.04, 0.58));
+        layerPlate?.setAttribute("opacity", clamp01(seg(time, 0.04, 0.24)).toFixed(3));
+        layerPlate?.setAttribute("transform", `translate(0, ${((1 - pPlate) * 26).toFixed(1)})`);
+        explodeGuides?.setAttribute("opacity", (ex * 0.42).toFixed(3));
+
+        const pSide = easeOutBack(seg(time, 0.48, 0.92));
+        layerSide?.setAttribute("opacity", clamp01(seg(time, 0.48, 0.64)).toFixed(3));
+        layerSide?.setAttribute("transform", `translate(0, ${((1 - pSide) * -20).toFixed(1)})`);
+
+        // Collar enters (0.28..0.72), chills (2.92..3.18), then LIFTS OFF cleanly (3.15..3.72)!
+        if (time < 3.15) {
+          const pcIn = easeOutCubic(seg(time, 0.25, 0.68));
+          const cy = (1 - pcIn) * -55;
+          collarBack?.setAttribute("opacity", pcIn.toFixed(3));
+          collarFront?.setAttribute("opacity", pcIn.toFixed(3));
+          collarBack?.setAttribute("transform", `translate(0, ${cy.toFixed(1)})`);
+          collarFront?.setAttribute("transform", `translate(0, ${cy.toFixed(1)})`);
+        } else {
+          const pcOut = easeInOutCubic(seg(time, 3.15, 3.72));
+          const cy = pcOut * -160;
+          const op = (1 - pcOut).toFixed(3);
+          collarBack?.setAttribute("opacity", op);
+          collarFront?.setAttribute("opacity", op);
+          collarBack?.setAttribute("transform", `translate(0, ${cy.toFixed(1)})`);
+          collarFront?.setAttribute("transform", `translate(0, ${cy.toFixed(1)})`);
+        }
+
+        // Frost chill sparkles right before collar lift-off
+        if (time >= 2.86 && time <= 3.35) {
+          const fp = seg(time, 2.86, 3.35);
+          frostSparkles?.setAttribute("opacity", (Math.sin(fp * Math.PI) * 0.92).toFixed(2));
+        } else {
+          frostSparkles?.setAttribute("opacity", "0");
+        }
+
+        // Explode offsets
+        const eCrust = ex * 22;
+        const eBody = ex * -14;
+        const eTop = ex * -52;
+        const eGar = ex * -76;
+
+        // 1. Digestive Crumb Rain inside collar (0.62..1.38)
+        if (time >= 0.6 && time <= 1.42) {
+          const rp = seg(time, 0.6, 1.42);
+          const fade = Math.min(seg(time, 0.6, 0.74), 1 - seg(time, 1.24, 1.42));
+          crumbRainGroup?.setAttribute("opacity", clamp01(fade).toFixed(3));
+          rainCrumbs.forEach((rc) => {
+            const lt = (rp * 2.2 + rc.delay) % 1;
+            const y = 128 + lt * 198 * rc.speed;
+            rc.el.setAttribute("cx", rc.x.toFixed(1));
+            rc.el.setAttribute("cy", y.toFixed(1));
+            rc.el.setAttribute("opacity", (lt < 0.88 ? 0.92 : 0).toFixed(2));
+          });
+        } else {
+          crumbRainGroup?.setAttribute("opacity", "0");
+        }
+
+        // Crust rises/packs firmly as crumbs settle
+        layerCrustWrap?.setAttribute("transform", `translate(0, ${eCrust.toFixed(1)})`);
+        const pCrust = easeOutCubic(seg(time, 0.8, 1.42));
+        layerCrust?.setAttribute("opacity", clamp01(seg(time, 0.8, 1.0)).toFixed(3));
+        const pressPulse = time >= 1.28 && time <= 1.66 ? Math.sin(seg(time, 1.28, 1.66) * Math.PI) : 0;
+        const cSy = lerp(0.55, 1.0, pCrust) - pressPulse * 0.1;
+        const cSx = 1 + pressPulse * 0.03;
+        layerCrust?.setAttribute("transform", `translate(296, 360) scale(${cSx.toFixed(3)}, ${cSy.toFixed(3)}) translate(-296, -360)`);
+
+        // Wooden Tamper descends, tamps crust twice, lifts away!
+        if (time >= 1.15 && time <= 1.88) {
+          const tp = seg(time, 1.15, 1.88);
+          let ty = -90;
+          if (tp < 0.35) ty = lerp(-90, 8, easeOutCubic(tp / 0.35));
+          else if (tp < 0.65) ty = 8 + Math.sin(((tp - 0.35) / 0.3) * Math.PI) * 14;
+          else ty = lerp(8, -110, easeInOutCubic((tp - 0.65) / 0.35));
+          const op = Math.min(seg(time, 1.15, 1.3), 1 - seg(time, 1.72, 1.88));
+          toolTamper?.setAttribute("opacity", clamp01(op).toFixed(3));
+          toolTamper?.setAttribute("transform", `translate(0, ${ty.toFixed(1)})`);
+        } else {
+          toolTamper?.setAttribute("opacity", "0");
+        }
+
+        // 2. REAL Tilted Pouring Bowl -> Dynamic Curved Cream Ribbon (ENDS AT RISING SURFACE INSIDE MOLD!) -> Fold Ripples!
+        layerBodyWrap?.setAttribute("transform", `translate(0, ${eBody.toFixed(1)})`);
+        const pRise = easeInOutCubic(seg(time, 1.88, 2.9));
+        const riseHeight = pRise * 224;
+        const riseY = 362 - riseHeight;
+        clipRectRise?.setAttribute("y", riseY.toFixed(1));
+        clipRectRise?.setAttribute("height", riseHeight.toFixed(1));
+
+        if (time >= 1.72 && time <= 3.04) {
+          const bp = seg(time, 1.72, 3.04);
+          // Bowl slides in, tilts sharply to -54 deg during pour, then levels off & lifts away!
+          let tiltDeg = -14;
+          let bowlY = -36;
+          if (bp < 0.18) {
+            const k = easeOutCubic(bp / 0.18);
+            tiltDeg = lerp(-12, -52, k);
+            bowlY = lerp(-42, 0, k);
+          } else if (bp < 0.8) {
+            const k = (bp - 0.18) / 0.62;
+            tiltDeg = -52 - Math.sin(k * Math.PI * 2) * 5;
+            bowlY = Math.sin(k * Math.PI * 2) * 4;
+          } else {
+            const k = easeInOutCubic((bp - 0.8) / 0.2);
+            tiltDeg = lerp(-52, -10, k);
+            bowlY = lerp(0, -48, k);
+          }
+
+          const bowlX = 336 + Math.sin(bp * Math.PI * 2.5) * 14;
+          const fade = Math.min(seg(time, 1.72, 1.88), 1 - seg(time, 2.88, 3.04));
+          toolBatterPour?.setAttribute("opacity", clamp01(fade).toFixed(3));
+          toolBatterPour?.setAttribute("transform", `translate(${bowlX.toFixed(1)}, ${(98 + bowlY).toFixed(1)})`);
+          batterBowlRot?.setAttribute("transform", `rotate(${tiltDeg.toFixed(1)})`);
+
+          // Empty cream visibly inside bowl as mold fills!
+          const rem = Math.max(0.18, 1 - pRise * 0.78);
+          bowlCreamLevel?.setAttribute("rx", (34 * rem).toFixed(1));
+          bowlCreamLevel?.setAttribute("ry", (8 * rem).toFixed(1));
+          bowlCreamLevel?.setAttribute("cx", (-10 - (1 - rem) * 12).toFixed(1));
+
+          // Compute WORLD coordinates of spout lip (-48, -28 in bowl local space)
+          const rad = (tiltDeg * Math.PI) / 180;
+          const sx = bowlX + (-48 * Math.cos(rad) - (-28) * Math.sin(rad));
+          const sy = (98 + bowlY) + (-48 * Math.sin(rad) + (-28) * Math.cos(rad));
+
+          // Cream lands EXACTLY on the rising surface inside the mold!
+          const impactY = Math.max(204, Math.min(344, riseY + 12));
+          const impactX = sx - 8 + Math.sin(bp * Math.PI * 5) * 8;
+          const streamActive = bp > 0.1 && bp < 0.86;
+          const streamFade = streamActive
+            ? Math.min(seg(bp, 0.1, 0.18), 1 - seg(bp, 0.76, 0.86))
+            : 0;
+          // Stream tapers naturally thinner right as the pour finishes
+          const thickness = streamFade * (11.5 - Math.max(0, bp - 0.62) * 18);
+
+          streamAndPlops?.setAttribute("opacity", clamp01(streamFade).toFixed(3));
+          spoutLip?.setAttribute("opacity", clamp01(streamFade * 1.1).toFixed(2));
+
+          if (thickness > 1.2 && impactY > sy + 8) {
+            const midY = (sy + impactY) * 0.5;
+            const wave1 = Math.sin(bp * Math.PI * 10) * 5;
+            const wave2 = Math.cos(bp * Math.PI * 8) * 4;
+            const wTop = thickness * 0.95;
+            const wMid = thickness * 0.72;
+            const wBot = thickness * 1.05;
+
+            // Tapered wavy ribbon polygon — thick off spout, slimming slightly with gravity, flaring softly on impact!
+            const cx1 = sx - 6 + wave1;
+            const cx2 = impactX + wave2;
+            const outlineD = `M ${(sx - wTop).toFixed(1)},${sy.toFixed(1)} `
+              + `C ${(cx1 - wMid).toFixed(1)},${(sy + (midY - sy) * 0.65).toFixed(1)} ${(cx2 - wMid).toFixed(1)},${(midY + (impactY - midY) * 0.4).toFixed(1)} ${(impactX - wBot).toFixed(1)},${impactY.toFixed(1)} `
+              + `L ${(impactX + wBot).toFixed(1)},${impactY.toFixed(1)} `
+              + `C ${(cx2 + wMid).toFixed(1)},${(midY + (impactY - midY) * 0.4).toFixed(1)} ${(cx1 + wMid).toFixed(1)},${(sy + (midY - sy) * 0.65).toFixed(1)} ${(sx + wTop).toFixed(1)},${sy.toFixed(1)} Z`;
+
+            const coreD = `M ${(sx - wTop * 0.76).toFixed(1)},${sy.toFixed(1)} `
+              + `C ${(cx1 - wMid * 0.76).toFixed(1)},${(sy + (midY - sy) * 0.65).toFixed(1)} ${(cx2 - wMid * 0.76).toFixed(1)},${(midY + (impactY - midY) * 0.4).toFixed(1)} ${(impactX - wBot * 0.76).toFixed(1)},${impactY.toFixed(1)} `
+              + `L ${(impactX + wBot * 0.76).toFixed(1)},${impactY.toFixed(1)} `
+              + `C ${(cx2 + wMid * 0.76).toFixed(1)},${(midY + (impactY - midY) * 0.4).toFixed(1)} ${(cx1 + wMid * 0.76).toFixed(1)},${(sy + (midY - sy) * 0.65).toFixed(1)} ${(sx + wTop * 0.76).toFixed(1)},${sy.toFixed(1)} Z`;
+
+            const centerLineD = `M ${sx.toFixed(1)},${sy.toFixed(1)} C ${cx1.toFixed(1)},${(sy + (midY - sy) * 0.65).toFixed(1)} ${cx2.toFixed(1)},${(midY + (impactY - midY) * 0.4).toFixed(1)} ${impactX.toFixed(1)},${impactY.toFixed(1)}`;
+            const hiLineD = `M ${(sx - wTop * 0.35).toFixed(1)},${sy.toFixed(1)} C ${(cx1 - wMid * 0.35).toFixed(1)},${(sy + (midY - sy) * 0.65).toFixed(1)} ${(cx2 - wMid * 0.35).toFixed(1)},${(midY + (impactY - midY) * 0.4).toFixed(1)} ${(impactX - wBot * 0.32).toFixed(1)},${(impactY - 4).toFixed(1)}`;
+
+            streamOutline?.setAttribute("d", outlineD);
+            streamCore?.setAttribute("d", coreD);
+            streamSwirl?.setAttribute("d", centerLineD);
+            streamHi?.setAttribute("d", hiLineD);
+
+            // Coiled velvety cream splash mound piling directly at impact point
+            splashMound?.setAttribute("opacity", clamp01(streamFade).toFixed(2));
+            const moundSquash = 1 + Math.sin(bp * Math.PI * 14) * 0.14;
+            splashMound?.setAttribute("transform", `translate(${impactX.toFixed(1)}, ${impactY.toFixed(1)}) scale(${moundSquash.toFixed(2)}, ${(2 - moundSquash).toFixed(2)})`);
+
+            // Falling plump cream droplets & flavour specks along the curved ribbon
+            streamBlobs.forEach((b) => {
+              const u = (bp * 3.4 + b.phase) % 1;
+              const inv = 1 - u;
+              const bx = inv*inv*inv*sx + 3*inv*inv*u*cx1 + 3*inv*u*u*cx2 + u*u*u*impactX + b.xJit * (0.4 + 0.5 * u);
+              const by = inv*inv*inv*sy + 3*inv*inv*u*(sy + (midY - sy) * 0.65) + 3*inv*u*u*(midY + (impactY - midY) * 0.4) + u*u*u*impactY;
+              const bOp = (u > 0.04 && u < 0.96) ? streamFade * 0.92 : 0;
+              b.el.setAttribute("opacity", bOp.toFixed(2));
+              if (b.el.tagName === "circle") {
+                b.el.setAttribute("cx", bx.toFixed(1));
+                b.el.setAttribute("cy", by.toFixed(1));
+              } else {
+                b.el.setAttribute("cx", bx.toFixed(1));
+                b.el.setAttribute("cy", by.toFixed(1));
+                b.el.setAttribute("transform", `rotate(${(wave1 * 1.4).toFixed(1)} ${bx.toFixed(1)} ${by.toFixed(1)})`);
+              }
+            });
+
+            // Expanding concentric ripple rings right on top of rising meniscus!
+            impactRipples?.setAttribute("opacity", (streamFade * 0.88).toFixed(2));
+            const rpA = (bp * 3.2) % 1;
+            const rpB = (bp * 3.2 + 0.33) % 1;
+            const rpC = (bp * 3.2 + 0.66) % 1;
+            impRip0?.setAttribute("cx", impactX.toFixed(1)); impRip0?.setAttribute("cy", impactY.toFixed(1));
+            impRip0?.setAttribute("rx", (14 + rpA * 38).toFixed(1)); impRip0?.setAttribute("ry", (4 + rpA * 12).toFixed(1));
+            impRip0?.setAttribute("opacity", (1 - rpA * 0.7).toFixed(2));
+            impRip1?.setAttribute("cx", impactX.toFixed(1)); impRip1?.setAttribute("cy", impactY.toFixed(1));
+            impRip1?.setAttribute("rx", (16 + rpB * 64).toFixed(1)); impRip1?.setAttribute("ry", (5 + rpB * 20).toFixed(1));
+            impRip1?.setAttribute("opacity", (1 - rpB * 0.8).toFixed(2));
+            impRip2?.setAttribute("cx", impactX.toFixed(1)); impRip2?.setAttribute("cy", impactY.toFixed(1));
+            impRip2?.setAttribute("rx", (18 + rpC * 92).toFixed(1)); impRip2?.setAttribute("ry", (6 + rpC * 28).toFixed(1));
+            impRip2?.setAttribute("opacity", (1 - rpC * 0.85).toFixed(2));
+          } else {
+            splashMound?.setAttribute("opacity", "0");
+            impactRipples?.setAttribute("opacity", "0");
+          }
+
+          fillMeniscus?.setAttribute("cy", Math.max(206, riseY + 4).toFixed(1));
+          fillMeniscus?.setAttribute("rx", (152 + Math.sin(bp * Math.PI * 6) * 5).toFixed(1));
+          fillMeniscus?.setAttribute("opacity", (fade * 0.9).toFixed(2));
+        } else {
+          toolBatterPour?.setAttribute("opacity", "0");
+          streamAndPlops?.setAttribute("opacity", "0");
+          impactRipples?.setAttribute("opacity", "0");
+          fillMeniscus?.setAttribute("opacity", "0");
+        }
+
+        // 3. Top Finish (starts RIGHT AFTER collar lifts off!) + Live Seamless Teardrop Drips oozing by gravity!
+        layerTopWrap?.setAttribute("transform", `translate(0, ${eTop.toFixed(1)})`);
+        const pTop = seg(time, 3.68, 4.88);
+        if (isSpread) {
+          clipRectSpread?.setAttribute("width", (easeInOutCubic(pTop) * 370).toFixed(1));
+        } else {
+          const ep = easeOutCubic(pTop);
+          clipEllipseRadial?.setAttribute("rx", (ep * 214).toFixed(1));
+          clipEllipseRadial?.setAttribute("ry", (ep * 142).toFixed(1));
+          if (swirlRibbon) {
+            swirlRibbon.setAttribute("stroke-dashoffset", ((1 - easeInOutCubic(pTop)) * 640).toFixed(1));
+          }
+        }
+        // Animate EVERY drip lobe using this flavour's unique real-world viscosity & silhouette!
+        if (seamlessGlazePath) {
+          const lens = dripProfile.drips.map((dr, i) => {
+            const localP = seg(time, dripProfile.oozeStart + dr.delay, dripProfile.oozeStart + dripProfile.oozeSpan + dr.delay * 0.45);
+            const ooze = easeOutCubic(localP);
+            const wobble = localP > 0.72 && localP < 1 ? Math.sin(((localP - 0.72) / 0.28) * Math.PI) * dripProfile.wobbleAmp : 0;
+            const len = 4 + ooze * (dr.maxLen - 4) + wobble;
+
+            const sh = dripShines[i];
+            if (sh) {
+              const sOp = clamp01((ooze - 0.22) * 1.6) * 0.44;
+              sh.setAttribute("opacity", sOp.toFixed(2));
+              sh.setAttribute("cy", (dr.rimY + len * 0.76).toFixed(1));
+              sh.setAttribute("ry", Math.max(3, Math.min(12, len * 0.17)).toFixed(1));
+            }
+            const sd = dripShadows[i];
+            if (sd) {
+              sd.setAttribute("opacity", (clamp01((ooze - 0.2) * 1.5) * 0.18).toFixed(2));
+              sd.setAttribute("cy", (dr.rimY + len + 4.5).toFixed(1));
+              sd.setAttribute("rx", (dr.halfW * (0.55 + ooze * 0.25)).toFixed(1));
+            }
+            return len;
+          });
+          seamlessGlazePath.setAttribute("d", buildSeamlessGlazePath(dripProfile, lens));
+        }
+
+        // Authentic finishing tool
+        if (toolFinish) {
+          if (time >= 3.62 && time <= 4.92) {
+            const p = seg(time, 3.62, 4.92);
+            const fade = Math.min(seg(time, 3.62, 3.78), 1 - seg(time, 4.74, 4.92));
+            toolFinish.setAttribute("opacity", clamp01(fade).toFixed(3));
+
+            if (product.toolType === "spreadSpoon" || product.toolType === "paletteKnife") {
+              const tx = 148 + easeInOutCubic(p) * 308;
+              const ty = 196 + eTop + Math.sin(p * Math.PI * 3.5) * 18;
+              const rot = Math.sin(p * Math.PI * 3.5) * 6;
+              toolFinish.setAttribute("transform", `translate(${tx.toFixed(1)}, ${ty.toFixed(1)}) rotate(${rot.toFixed(1)})`);
+            } else if (product.toolType === "pitcher") {
+              const tx = 314 + Math.sin(p * Math.PI * 2) * 34;
+              const ty = 132 + eTop + Math.cos(p * Math.PI * 2) * 8;
+              const tilt = -12 - Math.sin(p * Math.PI) * 18;
+              toolFinish.setAttribute("transform", `translate(${tx.toFixed(1)}, ${ty.toFixed(1)}) rotate(${tilt.toFixed(1)})`);
+            } else if (product.toolType === "pipingBag") {
+              const angle = p * Math.PI * 3.2;
+              const rad = lerp(96, 12, p);
+              const px = 296 + Math.cos(angle) * rad;
+              const py = 194 + eTop + Math.sin(angle) * (rad * 0.34);
+              toolFinish.setAttribute("transform", `translate(${px.toFixed(1)}, ${py.toFixed(1)})`);
+            } else {
+              const sx = 296 + Math.sin(p * Math.PI * 4) * 52;
+              const sy = 104 + eTop + Math.sin(p * Math.PI * 10) * 4;
+              toolFinish.setAttribute("transform", `translate(${sx.toFixed(1)}, ${sy.toFixed(1)}) rotate(${(-16 - Math.sin(p * Math.PI * 4) * 14).toFixed(1)})`);
+              chunks.forEach((ck) => {
+                const lt = (p * 2.2 + ck.delay) % 1;
+                ck.el.setAttribute("transform", `translate(${(ck.xOff * 0.65).toFixed(1)}, ${(12 + lt * lt * 124 * ck.speed).toFixed(1)}) rotate(${(ck.rot + lt * 210).toFixed(1)})`);
+                ck.el.setAttribute("opacity", (lt < 0.85 ? fade * 0.94 : 0).toFixed(2));
+              });
+            }
+          } else {
+            toolFinish.setAttribute("opacity", "0");
+          }
+        }
+
+        // 4. Garnish pop-in
+        layerGarnishWrap?.setAttribute("transform", `translate(0, ${eGar.toFixed(1)})`);
+        const pMain = easeOutBack(seg(time, 4.86, 5.28));
+        garnishMain?.setAttribute("opacity", clamp01(seg(time, 4.86, 5.0)).toFixed(3));
+        garnishMain?.setAttribute("transform", `translate(292, ${(174 - (1 - pMain) * 32).toFixed(1)}) scale(${(0.45 + 0.55 * pMain).toFixed(3)})`);
+
+        const pSub = easeOutBack(seg(time, 5.0, 5.38));
+        garnishSub?.setAttribute("opacity", clamp01(seg(time, 5.0, 5.12)).toFixed(3));
+        garnishSub?.setAttribute("transform", `translate(342, ${(168 - (1 - pSub) * 26).toFixed(1)}) scale(${(0.38 + 0.62 * pSub).toFixed(3)})`);
+
+        const pTopG = easeOutBack(seg(time, 5.12, 5.5));
+        garnishTop?.setAttribute("opacity", clamp01(seg(time, 5.12, 5.24)).toFixed(3));
+        garnishTop?.setAttribute("transform", `translate(262, ${(198 - (1 - pTopG) * 28).toFixed(1)}) scale(${(0.32 + 0.68 * pTopG).toFixed(3)})`);
+
+        if (time >= 5.18 && time <= 5.78) {
+          const sp = seg(time, 5.18, 5.78);
+          sheenBar?.setAttribute("x", lerp(-120, 620, easeInOutCubic(sp)).toFixed(1));
+          sheenBar?.setAttribute("opacity", (Math.sin(sp * Math.PI) * 0.65).toFixed(3));
+        } else {
+          sheenBar?.setAttribute("opacity", "0");
+        }
+
+        document.getElementById("callout-bot").classList.toggle("visible", time >= 1.55);
+        document.getElementById("callout-mid").classList.toggle("visible", time >= 2.85);
+        document.getElementById("callout-top").classList.toggle("visible", time >= 4.65);
+      };
+    }
+
+    function updateProgressUI(time) {
+      progressFill.style.width = `${(clamp01(time / BASE_DURATION) * 100).toFixed(1)}%`;
+      let stepIdx = stepsMeta.length - 1;
+      for (let i = 0; i < stepsMeta.length; i++) {
+        if (time < stepsMeta[i].end || i === stepsMeta.length - 1) {
+          stepIdx = i;
+          break;
+        }
+      }
+      stepCaptionEl.textContent = isExploded && time >= BASE_DURATION
+        ? "Exploded view — click Assemble to stack back together"
+        : time >= BASE_DURATION
+          ? "Ready to serve — click ⇅ Explode to inspect every layer"
+          : stepsMeta[stepIdx].caption;
+
+      Array.from(stepDots.children).forEach((dot, idx) => {
+        dot.classList.toggle("active", idx === stepIdx && time < BASE_DURATION);
+        dot.classList.toggle("done", idx < stepIdx || time >= BASE_DURATION);
+      });
+
+      const chipCount = currentProduct.layerChips.length;
+      const chipIdx = Math.min(chipCount - 1, Math.floor((time / BASE_DURATION) * chipCount));
+      Array.from(buildLayersStrip.children).forEach((chip, idx) => {
+        chip.classList.toggle("active", idx === chipIdx && time < BASE_DURATION);
+        chip.classList.toggle("done", idx < chipIdx || time >= BASE_DURATION);
+      });
+    }
+
+    function startLoop(reset = true) {
+      cancelAnimationFrame(rafId);
+      if (reset) animTime = 0;
+      lastTs = null;
+
+      const tick = (ts) => {
+        if (lastTs === null) lastTs = ts;
+        const dt = Math.min(0.08, (ts - lastTs) / 1000);
+        lastTs = ts;
+
+        if (!paused && animTime < BASE_DURATION) {
+          animTime = Math.min(BASE_DURATION, animTime + dt * speedMultiplier);
+        }
+
+        // Smooth spring interpolation for Explode / Assemble toggle
+        const targetEx = isExploded ? 1 : 0;
+        const exDiff = targetEx - explodeAmount;
+        if (Math.abs(exDiff) > 0.002) {
+          explodeAmount += exDiff * Math.min(1, dt * 8.5);
+        } else {
+          explodeAmount = targetEx;
+        }
+
+        renderFrameFn(animTime, explodeAmount);
+        updateProgressUI(animTime);
+
+        if (animTime < BASE_DURATION || Math.abs(exDiff) > 0.002) {
+          rafId = requestAnimationFrame(tick);
+        }
+      };
+      rafId = requestAnimationFrame(tick);
+    }
+
+    function renderToolbar() {
+      document.querySelectorAll("#cat-switcher .cat-pill").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.cat === currentProduct.category);
+      });
+      const group = PRODUCTS.filter((p) => p.category === currentProduct.category);
+      flavourSwitcher.innerHTML = group.map((p) => `
+        <button type="button" class="flavour-dot-btn ${p.id === currentProduct.id ? "active" : ""}" data-id="${p.id}" style="--btn-accent:${p.accent}">
+          <span class="swatch" style="background:${p.accent}"></span>${p.shortLabel}
+        </button>`).join("");
+      flavourSwitcher.querySelectorAll(".flavour-dot-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const next = PRODUCTS.find((x) => x.id === btn.dataset.id);
+          if (next) openProduct(next);
+        });
+      });
+    }
+
+    function renderMenuGrid() {
+      const items = currentFilter === "all" ? PRODUCTS : PRODUCTS.filter((p) => p.category === currentFilter);
+      menuGrid.innerHTML = items.map((p) => `
+        <button type="button" class="menu-card ${p.category === "cheesecake" ? "cheesecake" : ""}" data-id="${p.id}" style="background:${p.activeBg}; --card-accent:${p.accent}">
+          <div class="menu-card-top"><span>${p.category} • Eggless</span><span>${p.meta}</span></div>
+          <div class="menu-card-img-wrap"><img src="${p.image}" alt="${p.name}" loading="lazy" /></div>
+          <h3>${p.name}</h3><p>${p.note}</p>
+          <div class="menu-card-cta">${p.finishBadge.replace("Finish: ", "")} →</div>
+        </button>`).join("");
+      menuGrid.querySelectorAll(".menu-card").forEach((card) => {
+        card.addEventListener("click", () => {
+          const prod = PRODUCTS.find((x) => x.id === card.dataset.id);
+          if (prod) openProduct(prod);
+        });
+      });
+    }
+
+    function openProduct(product) {
+      currentProduct = product;
+      document.documentElement.style.setProperty("--accent", product.accent);
+      document.documentElement.style.setProperty("--panel-bg", product.activeBg);
+      finishBadge.textContent = (product.category === "tiramisu" ? "Tiramisu • Dip & Pipe • " : "Cheesecake • Mold & Unmold • ") + product.finishBadge.replace("Finish: ", "");
+
+      document.getElementById("modal-meta").textContent = product.meta;
+      document.getElementById("modal-title").textContent = product.name;
+      document.getElementById("modal-desc").textContent = product.description;
+      document.getElementById("modal-ingredients").textContent = product.ingredients;
+      document.getElementById("modal-calories").textContent = product.calories;
+      document.getElementById("modal-weight").textContent = product.weight;
+      document.getElementById("modal-base").textContent = product.base;
+      document.getElementById("order-cta").textContent = `Order ${product.name}`;
+      document.getElementById("order-cta").href = `https://wa.me/?text=${encodeURIComponent(
+        `Hi Tiramisu by Tarannum! I'd like to order ${product.name} (${product.weight}).`
+      )}`;
+      document.getElementById("modal-photo-img").src = product.image;
+      document.getElementById("modal-photo-img").alt = product.name;
+
+      document.getElementById("callout-top-title").textContent = product.callouts.top[0];
+      document.getElementById("callout-top-sub").textContent = product.callouts.top[1];
+      document.getElementById("callout-mid-title").textContent = product.callouts.mid[0];
+      document.getElementById("callout-mid-sub").textContent = product.callouts.mid[1];
+      document.getElementById("callout-bot-title").textContent = product.callouts.bot[0];
+      document.getElementById("callout-bot-sub").textContent = product.callouts.bot[1];
+      document.querySelectorAll(".callout-pill").forEach((el) => el.classList.remove("visible"));
+
+      buildLayersStrip.innerHTML = product.layerChips.map((label, idx) => `
+        <button type="button" class="layer-chip" data-idx="${idx}">${idx + 1}. ${label}</button>`).join("");
+      buildLayersStrip.querySelectorAll(".layer-chip").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          const idx = Number(chip.dataset.idx);
+          animTime = Math.min(BASE_DURATION, (idx / product.layerChips.length) * BASE_DURATION + 0.35);
+          startLoop(false);
+        });
+      });
+
+      if (product.category === "tiramisu") buildTiramisuSVG(product);
+      else buildCheesecakeSVG(product);
+
+      stepDots.innerHTML = stepsMeta.map((_, idx) => `<button type="button" class="step-dot" data-idx="${idx}"></button>`).join("");
+      stepDots.querySelectorAll(".step-dot").forEach((dot) => {
+        dot.addEventListener("click", () => {
+          const idx = Number(dot.dataset.idx);
+          animTime = Math.min(BASE_DURATION, idx === 0 ? 0.2 : stepsMeta[idx - 1].end + 0.12);
+          startLoop(false);
+        });
+      });
+
+      const rightEl = document.getElementById("modal-right");
+      rightEl.classList.remove("stagger-in");
+      void rightEl.offsetWidth;
+      rightEl.classList.add("stagger-in");
+
+      renderToolbar();
+      paused = false;
+      isExploded = false;
+      explodeAmount = 0;
+      stageWrap.classList.remove("is-exploded");
+      btnExplode.textContent = "⇅ Explode";
+      btnExplode.classList.remove("active");
+      btnPause.textContent = "⏸ Pause";
+      btnPause.classList.remove("active");
+      modalBackdrop.classList.add("open");
+      startLoop(true);
+    }
+
+    // Events
+    document.querySelectorAll("#cat-switcher .cat-pill").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const cat = btn.dataset.cat;
+        const match = PRODUCTS.find((p) => p.category === cat && p.flavour === currentProduct.flavour)
+          || PRODUCTS.find((p) => p.category === cat);
+        if (match) openProduct(match);
+      });
+    });
+
+    document.querySelectorAll(".filter-tab").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        currentFilter = tab.dataset.filter;
+        document.querySelectorAll(".filter-tab").forEach((t) => t.classList.toggle("active", t === tab));
+        renderMenuGrid();
+      });
+    });
+
+    btnReplay.addEventListener("click", () => {
+      paused = false;
+      isExploded = false;
+      explodeAmount = 0;
+      stageWrap.classList.remove("is-exploded");
+      btnExplode.textContent = "⇅ Explode";
+      btnExplode.classList.remove("active");
+      btnPause.textContent = "⏸ Pause";
+      btnPause.classList.remove("active");
+      startLoop(true);
+    });
+
+    btnPause.addEventListener("click", () => {
+      paused = !paused;
+      btnPause.textContent = paused ? "▶ Play" : "⏸ Pause";
+      btnPause.classList.toggle("active", paused);
+      if (!paused) startLoop(false);
+    });
+
+    btnExplode.addEventListener("click", () => {
+      isExploded = !isExploded;
+      if (isExploded && animTime < BASE_DURATION) {
+        animTime = BASE_DURATION; // finish assembling first so all layers separate crisply!
+      }
+      stageWrap.classList.toggle("is-exploded", isExploded);
+      btnExplode.textContent = isExploded ? "⤓ Assemble" : "⇅ Explode";
+      btnExplode.classList.toggle("active", isExploded);
+      startLoop(false);
+    });
+
+    btnSpeed.addEventListener("click", () => {
+      speedMultiplier = speedMultiplier === 1.0 ? 0.5 : 1.0;
+      btnSpeed.textContent = speedMultiplier === 1.0 ? "1× Fast" : "0.5× Story";
+      btnSpeed.classList.toggle("active", speedMultiplier === 1.0);
+    });
+
+    btnCallouts.addEventListener("click", () => {
+      showCallouts = !showCallouts;
+      calloutsLayer.classList.toggle("hidden", !showCallouts);
+      btnCallouts.classList.toggle("active", showCallouts);
+    });
+
+    btnPhoto.addEventListener("click", () => {
+      showPhoto = !showPhoto;
+      stageWrap.classList.toggle("show-photo", showPhoto);
+      calloutsLayer.classList.toggle("hidden", showPhoto || !showCallouts);
+      btnPhoto.classList.toggle("active", showPhoto);
+    });
+
+    progressTrack.addEventListener("click", (e) => {
+      const rect = progressTrack.getBoundingClientRect();
+      animTime = clamp01((e.clientX - rect.left) / rect.width) * BASE_DURATION;
+      startLoop(false);
+    });
+
+    function closeModal() {
+      modalBackdrop.classList.remove("open");
+      cancelAnimationFrame(rafId);
+    }
+    closeBtn.addEventListener("click", closeModal);
+    modalBackdrop.addEventListener("click", (e) => {
+      if (e.target === modalBackdrop) closeModal();
+    });
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeModal();
+    });
+
+    // Init directly on Strawberry Cheesecake so the brand-new Cheesecake collar-unmold animation plays right away!
+    renderMenuGrid();
+    openProduct(PRODUCTS[9]);
+  </script>
+</body>
+</html>
