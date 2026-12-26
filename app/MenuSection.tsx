@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import ProductBuildScene from "./ProductBuildScene";
 
 interface MenuItem {
   code: string;
@@ -1102,7 +1103,7 @@ export default function MenuSection() {
           <div
             ref={modalCardRef}
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-[880px] rounded-[26px] bg-[#FAF3E8] border border-[#2E1B12]/15 shadow-[0_32px_80px_rgba(24,12,6,0.35)] grid grid-cols-1 md:grid-cols-12 overflow-hidden will-change-transform my-auto"
+            className="relative w-full max-w-[960px] rounded-[26px] bg-[#FAF3E8] border border-[#2E1B12]/15 shadow-[0_32px_80px_rgba(24,12,6,0.35)] grid grid-cols-1 md:grid-cols-12 overflow-hidden will-change-transform my-auto"
           >
             <button
               type="button"
@@ -1113,25 +1114,21 @@ export default function MenuSection() {
               ×
             </button>
 
-            {/* Left Part: Product Photo */}
+            {/* Left Part: Flavour-Wise Animated Creation Scene */}
             <div
-              className="md:col-span-5 p-7 sm:p-8 flex flex-col items-center justify-center border-b md:border-b-0 md:border-r border-[#2E1B12]/10"
+              className="md:col-span-5 p-5 sm:p-6 flex flex-col items-center justify-between gap-3 border-b md:border-b-0 md:border-r border-[#2E1B12]/10 overflow-hidden"
               style={{ backgroundColor: modalItem.activeBg }}
             >
               <div
                 data-modal-photo
-                className="w-56 h-56 sm:w-68 sm:h-68 rounded-2xl overflow-hidden will-change-transform"
+                className="w-full flex items-center justify-center will-change-transform"
               >
-                <img
-                  src={modalItem.image}
-                  alt={modalItem.name}
-                  className="w-full h-full object-cover mix-blend-multiply"
-                />
+                <ProductBuildScene item={modalItem} />
               </div>
 
               <div
                 data-highlight-pill
-                className="mt-5 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#FAF3E8] border border-[#8C3B1A]/25 text-xs font-semibold text-[#2E1B12] shadow-sm"
+                className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#FAF3E8] border border-[#8C3B1A]/25 text-xs font-semibold text-[#2E1B12] shadow-sm"
               >
                 <span className="h-2 w-2 rounded-full bg-[#8C3B1A] animate-pulse" />
                 <span>100% Eggless &bull; Pure Veg</span>
